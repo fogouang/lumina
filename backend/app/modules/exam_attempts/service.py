@@ -2,6 +2,7 @@
 Service pour la gestion des tentatives d'examen.
 """
 
+from app.modules.exam_attempts.schemas import SubmitAnswersBulkRequest
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -26,7 +27,11 @@ from app.shared.exceptions.http import BadRequestException, ForbiddenException, 
 from app.modules.comprehension_answers.repository import ComprehensionAnswerRepository
 from app.modules.comprehension_answers.models import ComprehensionAnswer
 from app.shared.enums.questions import QuestionType
+from sqlalchemy import select
 
+
+# Échelle TCF Canada : score max par épreuve de compréhension
+TCF_MAX_SCORE = 699
 
 class ExamAttemptService:
     """Service pour la gestion des tentatives d'examen."""
@@ -269,6 +274,23 @@ class ExamAttemptService:
             "correct_answer": None  # Masqué pour l'instant
         }
     
+    async def submit_answers_bulk(
+        self,
+        attempt_id: UUID,
+        data: SubmitAnswersBulkRequest,
+        current_user: User
+    ) -> dict:
+        """
+        Enregistrer toutes les réponses d'un coup (à la soumission du module).
+        Réutilise submit_answer : une réponse déjà enregistrée est mise à jour,
+        donc renvoyer plusieurs fois la même réponse ne pose aucun problème.
+        """
+        saved = 0
+        for item in data.answers:
+            await self.submit_answer(attempt_id, item, current_user)
+            saved += 1
+        return {"saved": saved}
+    
     async def get_my_answers(
         self,
         attempt_id: UUID,
@@ -339,99 +361,79 @@ class ExamAttemptService:
     
     async def _calculate_comprehension_scores(self, attempt_id: UUID):
         """
-        Calculer les scores de compréhension par accumulation de points.
-        
-        Système TCF Canada (à partir du 11 décembre 2023):
-        - Chaque question a un poids différent selon sa position
-        - Score = somme des points des questions correctes
-        - Score max = 699 points par section
-        
-        Barème de conversion CECRL:
-        - 100-199: A1
-        - 200-259: A2 (inférieur)
-        - 260-299: A2 (supérieur)
-        - 300-399: B1
-        - 400-499: B2
-        - 500-599: C1
-        - 600-699: C2
+        Calculer les scores de compréhension (TCF Canada).
+
+        - On part de TOUTES les questions de la série : une question non répondue
+          compte comme fausse (comme le jour de l'examen).
+        - Points obtenus = somme des points des questions réussies.
+        - Score = points obtenus / points max de la série × 699, pour que le score
+          reste juste même si la série n'a pas exactement 39 questions / 699 points.
+
+        Barème de conversion CECRL : voir _get_cecrl_level().
         """
-        from app.modules.comprehension_answers.repository import ComprehensionAnswerRepository
-        from app.modules.questions.repository import QuestionRepository
-        from app.shared.enums import QuestionType
-        
-        answer_repo = ComprehensionAnswerRepository(self.db)
-        question_repo = QuestionRepository(self.db)
-        
-        # Récupérer toutes les réponses de la tentative
-        answers = await answer_repo.get_by_attempt(attempt_id)
-        
-        # Calculer les points par section
-        oral_points = 0
-        oral_correct = 0
-        oral_total = 0
-        
-        written_points = 0
-        written_correct = 0
-        written_total = 0
-        
-        for answer in answers:
-            # Récupérer la question pour connaître le type
-            question = await question_repo.get_by_id_or_404(answer.question_id)
-            
-            if question.type == QuestionType.ORAL:
-                oral_total += 1
-                if answer.is_correct:
-                    oral_correct += 1
-                    oral_points += answer.points_earned
-            
-            elif question.type == QuestionType.WRITTEN:
-                written_total += 1
-                if answer.is_correct:
-                    written_correct += 1
-                    written_points += answer.points_earned
-        
-        # Créer les résultats
         from app.modules.comprehension_answers.repository import ComprehensionResultRepository
+
+        attempt = await self.repo.get_by_id_or_404(attempt_id)
+
+        # Réponses de l'élève, indexées par question
+        answers = await self.answer_repo.get_by_attempt(attempt_id)
+        answers_by_question = {a.question_id: a for a in answers}
+
+        # Toutes les questions de la série, en une seule requête
+        result = await self.db.execute(
+            select(ComprehensionQuestion).where(
+                ComprehensionQuestion.series_id == attempt.series_id
+            )
+        )
+        questions = list(result.scalars().all())
+
         result_repo = ComprehensionResultRepository(self.db)
-        
-        # Calculer les niveaux CECRL
-        oral_level = self._get_cecrl_level(oral_points)
-        written_level = self._get_cecrl_level(written_points)
-        
-        # Résultat oral
-        await result_repo.create(
-            attempt_id=attempt_id,
-            type=QuestionType.ORAL,
-            score=oral_points,
-            correct_count=oral_correct,
-            total_questions=oral_total
-        )
-        
-        # Résultat écrit
-        await result_repo.create(
-            attempt_id=attempt_id,
-            type=QuestionType.WRITTEN,
-            score=written_points,
-            correct_count=written_correct,
-            total_questions=written_total
-        )
-        
-        # Mettre à jour l'attempt avec les scores
+        summary: dict = {}
+
+        for qtype in (QuestionType.ORAL, QuestionType.WRITTEN):
+            section = [q for q in questions if q.type == qtype]
+            max_points = sum(q.points or 0 for q in section)
+
+            earned = 0
+            correct = 0
+            for q in section:
+                answer = answers_by_question.get(q.id)
+                if answer and answer.is_correct:
+                    correct += 1
+                    earned += q.points or 0
+
+            score = round(earned / max_points * TCF_MAX_SCORE) if max_points else 0
+
+            await result_repo.create(
+                attempt_id=attempt_id,
+                type=qtype,
+                score=score,
+                correct_count=correct,
+                total_questions=len(section),
+            )
+
+            summary[qtype] = {
+                "score": score,
+                "level": self._get_cecrl_level(score),
+                "correct": f"{correct}/{len(section)}",
+            }
+
+        oral = summary[QuestionType.ORAL]
+        written = summary[QuestionType.WRITTEN]
+
         await self.repo.update(
             attempt_id,
-            oral_score=oral_points,
-            written_score=written_points
+            oral_score=oral["score"],
+            written_score=written["score"],
         )
-        
-        print(f"DEBUG: Scores calculés - Oral: {oral_points}, Written: {written_points}")
-        
+
         return {
-            "oral_score": oral_points,
-            "oral_level": oral_level,
-            "oral_correct": f"{oral_correct}/{oral_total}",
-            "written_score": written_points,
-            "written_level": written_level,
-            "written_correct": f"{written_correct}/{written_total}"
+            "oral_score": oral["score"],
+            "oral_level": oral["level"],
+            "oral_correct": oral["correct"],
+            "written_score": written["score"],
+            "written_level": written["level"],
+            "written_correct": written["correct"],
         }
 
 

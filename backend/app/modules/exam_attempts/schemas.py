@@ -89,3 +89,7 @@ class ExpressionSubmissionResponse(BaseSchema):
     submission_id: UUID
     task_id: UUID
     status: str = Field(default="submitted", description="État de la soumission")
+    
+class SubmitAnswersBulkRequest(BaseSchema):
+    """Toutes les réponses d'un module, renvoyées à la soumission."""
+    answers: list[SubmitAnswerRequest] = Field(..., min_length=1, max_length=200)

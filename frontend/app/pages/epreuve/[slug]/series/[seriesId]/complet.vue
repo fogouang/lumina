@@ -1,15 +1,25 @@
 <template>
   <div class="min-h-screen bg-canvas">
     <!-- Chargement -->
-    <div v-if="loading" class="flex min-h-screen flex-col items-center justify-center gap-3">
+    <div
+      v-if="loading"
+      class="flex min-h-screen flex-col items-center justify-center gap-3"
+    >
       <i class="pi pi-spin pi-spinner text-3xl text-primary" />
       <p class="text-sm text-muted">{{ msgs.loading }}</p>
     </div>
 
     <!-- Erreur -->
-    <div v-else-if="error" class="flex min-h-screen items-center justify-center p-4">
-      <div class="flex max-w-md flex-col items-center gap-4 rounded-card border border-line bg-card p-8 text-center shadow-lift">
-        <span class="grid size-14 place-items-center rounded-full bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400">
+    <div
+      v-else-if="error"
+      class="flex min-h-screen items-center justify-center p-4"
+    >
+      <div
+        class="flex max-w-md flex-col items-center gap-4 rounded-card border border-line bg-card p-8 text-center shadow-lift"
+      >
+        <span
+          class="grid size-14 place-items-center rounded-full bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400"
+        >
           <i class="pi pi-exclamation-triangle text-xl" />
         </span>
         <p class="text-muted">{{ error }}</p>
@@ -28,7 +38,11 @@
       <!-- Étapes -->
       <div class="border-b border-line bg-card px-4 py-2.5">
         <ol class="mx-auto flex max-w-4xl items-center gap-2 overflow-x-auto">
-          <li v-for="(s, i) in steps" :key="s.key" class="flex shrink-0 items-center gap-2">
+          <li
+            v-for="(s, i) in steps"
+            :key="s.key"
+            class="flex shrink-0 items-center gap-2"
+          >
             <span
               class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-300"
               :class="
@@ -39,7 +53,12 @@
                     : 'bg-card-2 text-faint'
               "
             >
-              <i :class="[completedSteps.includes(i) ? 'pi pi-check' : s.icon, 'text-xs']" />
+              <i
+                :class="[
+                  completedSteps.includes(i) ? 'pi pi-check' : s.icon,
+                  'text-xs',
+                ]"
+              />
               <span class="hidden sm:inline">{{ s.label }}</span>
             </span>
             <span v-if="i < steps.length - 1" class="h-px w-4 bg-line sm:w-6" />
@@ -107,16 +126,29 @@
     >
       <template #header>
         <div class="flex items-center gap-3">
-          <span class="grid size-10 place-items-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400">
+          <span
+            class="grid size-10 place-items-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400"
+          >
             <i class="pi pi-sign-out" />
           </span>
-          <h3 class="font-heading text-lg font-bold text-ink">Quitter l'examen ?</h3>
+          <h3 class="font-heading text-lg font-bold text-ink">
+            Quitter l'examen ?
+          </h3>
         </div>
       </template>
       <p class="leading-relaxed text-muted">{{ msgs.quit }}</p>
       <template #footer>
-        <AppButton label="Annuler" variant="ghost" @click="confirmQuit = false" />
-        <AppButton label="Quitter" icon="pi pi-sign-out" variant="danger" @click="onQuit" />
+        <AppButton
+          label="Annuler"
+          variant="ghost"
+          @click="confirmQuit = false"
+        />
+        <AppButton
+          label="Quitter"
+          icon="pi pi-sign-out"
+          variant="danger"
+          @click="onQuit"
+        />
       </template>
     </Dialog>
 
@@ -131,16 +163,66 @@
     >
       <template #header>
         <div class="flex items-center gap-3">
-          <span class="grid size-10 place-items-center rounded-xl bg-green-100 text-green-600 dark:bg-green-950 dark:text-green-400">
+          <span
+            class="grid size-10 place-items-center rounded-xl bg-green-100 text-green-600 dark:bg-green-950 dark:text-green-400"
+          >
             <i class="pi pi-flag" />
           </span>
-          <h3 class="font-heading text-lg font-bold text-ink">Terminer l'examen</h3>
+          <h3 class="font-heading text-lg font-bold text-ink">
+            Terminer l'examen
+          </h3>
         </div>
       </template>
       <p class="leading-relaxed text-muted">{{ msgs.finish }}</p>
+      <div
+        v-if="unansweredInModule > 0"
+        class="mt-4 flex items-start gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-3.5 dark:border-accent-900 dark:bg-accent-950"
+      >
+        <i
+          class="pi pi-exclamation-triangle mt-0.5 text-accent-700 dark:text-accent-300"
+        />
+        <p class="text-sm font-medium text-accent-900 dark:text-accent-200">
+          Il vous reste
+          <strong
+            >{{ unansweredInModule }} question{{
+              unansweredInModule > 1 ? "s" : ""
+            }}
+            sans réponse</strong
+          >. Chaque question vide vaut 0 point. Cliquez sur « Continuer » pour y
+          répondre.
+        </p>
+      </div>
+      <div
+        v-if="syncError"
+        class="mt-4 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 dark:border-red-900 dark:bg-red-950"
+      >
+        <i class="pi pi-wifi mt-0.5 text-red-600 dark:text-red-400" />
+        <p class="text-sm font-medium text-red-700 dark:text-red-300">
+          Connexion au serveur impossible. Vos réponses sont conservées sur cet
+          appareil. Vérifiez votre connexion puis cliquez sur « Réessayer ».
+        </p>
+      </div>
+      <p
+        v-if="finishing && !syncError"
+        class="mt-4 flex items-center gap-2 text-sm text-muted"
+      >
+        <i class="pi pi-spin pi-spinner text-primary" />
+        Enregistrement de vos réponses, merci de patienter...
+      </p>
       <template #footer>
-        <AppButton label="Continuer" variant="ghost" @click="confirmFinish = false" />
-        <AppButton label="Terminer" icon="pi pi-check" variant="gradient" :loading="finishing" @click="onFinish" />
+        <AppButton
+          label="Continuer"
+          variant="ghost"
+          :disabled="finishing"
+          @click="confirmFinish = false"
+        />
+        <AppButton
+          :label="syncError ? 'Réessayer' : 'Terminer'"
+          :icon="syncError ? 'pi pi-refresh' : 'pi pi-check'"
+          variant="gradient"
+          :loading="finishing"
+          @click="onFinish"
+        />
       </template>
     </Dialog>
   </div>
@@ -157,6 +239,7 @@ import type { SuccessResponse_ExamAttemptResponse_ } from "#shared/api/models/Su
 import type { SuccessResponse_list_ExamAttemptResponse__ } from "#shared/api/models/SuccessResponse_list_ExamAttemptResponse__";
 import type { SuccessResponse_list_QuestionResponse__ } from "#shared/api/models/SuccessResponse_list_QuestionResponse__";
 import type { SuccessResponse_list_ExpressionTaskResponse__ } from "#shared/api/models/SuccessResponse_list_ExpressionTaskResponse__";
+import { site } from "~/config/site";
 
 definePageMeta({ middleware: "auth", layout: "exam" });
 
@@ -171,6 +254,8 @@ const route = useRoute();
 const { post, get } = useApi();
 const toast = useToast();
 const sub = useSubscriptionStore();
+const examAnswers = useExamAnswers();
+const syncError = ref(false);
 const slug = route.params.slug as string;
 const seriesId = route.params.seriesId as string;
 
@@ -198,6 +283,13 @@ const steps = [
   { key: "ee", label: "Expression Écrite", icon: "pi pi-pen-to-square" },
   { key: "eo", label: "Expression Orale", icon: "pi pi-microphone" },
 ];
+
+const unansweredInModule = computed(
+  () =>
+    [...oralQuestions.value, ...writtenQuestions.value].filter(
+      (q) => !answers.value[q.id],
+    ).length,
+);
 
 // ── Init ─────────────────────────────────────────────────────
 onMounted(async () => {
@@ -233,6 +325,10 @@ onMounted(async () => {
     oralQuestions.value = allQ.filter((q) => q.type === "oral");
     writtenQuestions.value = allQ.filter((q) => q.type === "written");
 
+    // Reprise : réponses déjà données (serveur + appareil)
+    if (attemptId.value) {
+      answers.value = await examAnswers.restore(attemptId.value);
+    }
     // Tâches expression
     const tRes = await get<SuccessResponse_list_ExpressionTaskResponse__>(
       `/v1/expression-tasks/series/${seriesId}`,
@@ -245,10 +341,6 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-  console.log("oralQuestions:", oralQuestions.value.length);
-  console.log("writtenQuestions:", writtenQuestions.value.length);
-  console.log("attemptId:", attemptId.value);
-  console.log("currentStep:", currentStep.value);
 });
 
 // ── Navigation steps ─────────────────────────────────────────
@@ -261,27 +353,57 @@ function goNext() {
 async function onFinish() {
   if (!attemptId.value) return;
   finishing.value = true;
+  syncError.value = false;
+
+  // 1. Envoyer toutes les réponses CO + CE : sans ça, pas de score
+  try {
+    const allIds = [...oralQuestions.value, ...writtenQuestions.value].map(
+      (q) => q.id,
+    );
+    await examAnswers.syncAll(attemptId.value, answers.value, allIds);
+  } catch {
+    syncError.value = true;
+    finishing.value = false;
+    return;
+  }
+
+  // 2. Calculer le score
   try {
     await post(`/v1/exam-attempts/${attemptId.value}/complete`);
-    confirmFinish.value = false;
-    navigateTo(`/epreuve/${slug}/resultats/${attemptId.value}`);
-  } catch {
-    toast.add({
-      severity: "error",
-      summary: "Erreur lors de la finalisation",
-      life: 3000,
-    });
+    goToResults();
+  } catch (err: any) {
+    // Déjà terminée (la réponse précédente s'était perdue) : le score existe, on y va
+    const msg = String(err?.data?.message ?? err?.data?.detail ?? "");
+    if (msg.includes("déjà terminée")) {
+      goToResults();
+    } else {
+      syncError.value = true;
+    }
   } finally {
     finishing.value = false;
   }
 }
 
+function goToResults() {
+  if (!attemptId.value) return;
+  examAnswers.clearLocal(attemptId.value);
+  confirmFinish.value = false;
+  navigateTo(`/epreuve/${slug}/resultats/${attemptId.value}`);
+}
+
+watch(
+  answers,
+  (val) => {
+    if (attemptId.value) examAnswers.saveLocal(attemptId.value, val);
+  },
+  { deep: true },
+);
+
 function onQuit() {
   confirmQuit.value = false;
   navigateTo(`/epreuve/${slug}/series`);
 }
-
-useHead({ title: "Examen | Lumina TCF" });
+useHead({ title: `Examen | ${site.name}` });
 </script>
 
 <style scoped>

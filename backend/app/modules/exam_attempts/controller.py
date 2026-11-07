@@ -13,6 +13,7 @@ from app.modules.exam_attempts.schemas import (
     ExamAttemptResponse,
     SubmitAnswerRequest,
     SubmitAnswerResponse,
+    SubmitAnswersBulkRequest
 )
 from app.modules.exam_attempts.service import ExamAttemptService
 from app.shared.database.session import DbSession
@@ -252,6 +253,19 @@ async def submit_answer(
         message="Réponse enregistrée"
     )
 
+@router.post(
+    "/{attempt_id}/answers/bulk",
+    response_model=SuccessResponse[dict],
+    summary="Enregistrer toutes les réponses d'un module",
+)
+async def submit_answers_bulk(
+    attempt_id: UUID,
+    data: SubmitAnswersBulkRequest,
+    service: Annotated[ExamAttemptService, Depends(get_attempt_service)] = None,
+    current_user: CurrentUser = None,
+):
+    result = await service.submit_answers_bulk(attempt_id, data, current_user)
+    return SuccessResponse(data=result, message=f"{result['saved']} réponse(s) enregistrée(s)")
 
 @router.get(
     "/{attempt_id}/answers",

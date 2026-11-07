@@ -4,6 +4,8 @@
 /* eslint-disable */
 import type { ExamAttemptCreate } from '../models/ExamAttemptCreate';
 import type { SubmitAnswerRequest } from '../models/SubmitAnswerRequest';
+import type { SubmitAnswersBulkRequest } from '../models/SubmitAnswersBulkRequest';
+import type { SuccessResponse_dict_ } from '../models/SuccessResponse_dict_';
 import type { SuccessResponse_ExamAttemptDetailResponse_ } from '../models/SuccessResponse_ExamAttemptDetailResponse_';
 import type { SuccessResponse_ExamAttemptResponse_ } from '../models/SuccessResponse_ExamAttemptResponse_';
 import type { SuccessResponse_list_dict__ } from '../models/SuccessResponse_list_dict__';
@@ -174,6 +176,35 @@ export class ExamAttemptsService {
             cookies: {
                 'access_token': accessToken,
             },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Enregistrer toutes les réponses d'un module
+     * @param attemptId
+     * @param requestBody
+     * @param accessToken
+     * @returns SuccessResponse_dict_ Successful Response
+     * @throws ApiError
+     */
+    public static submitAnswersBulkApiV1ExamAttemptsAttemptIdAnswersBulkPost(
+        attemptId: string,
+        requestBody: SubmitAnswersBulkRequest,
+        accessToken?: (string | null),
+    ): CancelablePromise<SuccessResponse_dict_> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/exam-attempts/{attempt_id}/answers/bulk',
+            path: {
+                'attempt_id': attemptId,
+            },
+            cookies: {
+                'access_token': accessToken,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 422: `Validation Error`,
             },

@@ -15,11 +15,18 @@
         >
           <div class="mb-3.5">
             <div class="flex items-center justify-between gap-2">
-              <p class="font-heading text-xs font-bold uppercase tracking-wider text-ink">
+              <p
+                class="font-heading text-xs font-bold uppercase tracking-wider text-ink"
+              >
                 Navigation
               </p>
-              <span class="font-heading text-xs font-bold tabular-nums text-muted">
-                {{ answeredInStep }} <span class="text-faint">/ {{ questions.length }} répondues</span>
+              <span
+                class="font-heading text-xs font-bold tabular-nums text-muted"
+              >
+                {{ answeredInStep }}
+                <span class="text-faint"
+                  >/ {{ questions.length }} répondues</span
+                >
               </span>
             </div>
             <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
@@ -31,17 +38,25 @@
           </div>
 
           <!-- CO -->
-          <div class="mb-4 transition-opacity" :class="!isStepCO ? 'opacity-50' : ''">
-            <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <div
+            class="mb-4 transition-opacity"
+            :class="!isStepCO ? 'opacity-50' : ''"
+          >
+            <p
+              class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted"
+            >
               <i class="pi pi-headphones text-xs text-primary" />
               Compréhension Orale
-              <i v-if="!isStepCO" class="pi pi-lock ml-auto text-xs opacity-60" />
+              <i
+                v-if="!isStepCO"
+                class="pi pi-lock ml-auto text-xs opacity-60"
+              />
             </p>
             <div class="grid grid-cols-8 gap-1.5">
               <ExamNavButton
                 v-for="(q, i) in allOralQuestions"
                 :key="q.id"
-                :label="q.question_number"
+                :label="i + 1"
                 :current="isStepCO && i === currentIndex"
                 :answered="!!answersMap[q.id]"
                 :locked="!isStepCO"
@@ -52,16 +67,21 @@
 
           <!-- CE -->
           <div class="transition-opacity" :class="isStepCO ? 'opacity-50' : ''">
-            <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <p
+              class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted"
+            >
               <i class="pi pi-book text-xs text-primary" />
               Compréhension Écrite
-              <i v-if="isStepCO" class="pi pi-lock ml-auto text-xs opacity-60" />
+              <i
+                v-if="isStepCO"
+                class="pi pi-lock ml-auto text-xs opacity-60"
+              />
             </p>
             <div class="grid grid-cols-8 gap-1.5">
               <ExamNavButton
                 v-for="(q, i) in allWrittenQuestions"
                 :key="q.id"
-                :label="q.question_number"
+                :label="i + 1"
                 :current="!isStepCO && i === currentIndex"
                 :answered="!!answersMap[q.id]"
                 :locked="isStepCO"
@@ -199,7 +219,9 @@ const answeredInStep = computed(
   () => props.questions.filter((q) => answersMap.value[q.id]).length,
 );
 const progress = computed(() =>
-  props.questions.length ? (answeredInStep.value / props.questions.length) * 100 : 0,
+  props.questions.length
+    ? (answeredInStep.value / props.questions.length) * 100
+    : 0,
 );
 
 function onSelect(key: string) {
@@ -221,36 +243,39 @@ async function submitCurrentAnswer() {
   }
 }
 
-async function onNext() {
-  await submitCurrentAnswer();
+// L'envoi par question n'est plus attendu : la navigation reste fluide sur un réseau lent.
+// L'envoi groupé à "Terminer" garantit que toutes les réponses arrivent.
+function onNext() {
+  void submitCurrentAnswer();
   if (currentIndex.value < props.questions.length - 1) currentIndex.value++;
 }
 
-async function onPrev() {
-  await submitCurrentAnswer();
+function onPrev() {
+  void submitCurrentAnswer();
   if (currentIndex.value > 0) currentIndex.value--;
 }
 
-async function onGo(index: number) {
-  await submitCurrentAnswer();
+function onGo(index: number) {
+  void submitCurrentAnswer();
   currentIndex.value = index;
   navOpen.value = false;
 }
 
-async function onNavGo(type: "co" | "ce", index: number) {
+function onNavGo(type: "co" | "ce", index: number) {
   // On ne navigue que dans le module en cours
-  if ((isStepCO.value && type === "ce") || (!isStepCO.value && type === "co")) return;
-  await submitCurrentAnswer();
+  if ((isStepCO.value && type === "ce") || (!isStepCO.value && type === "co"))
+    return;
+  void submitCurrentAnswer();
   currentIndex.value = index;
 }
 
-async function onFinishStep() {
-  await submitCurrentAnswer();
+function onFinishStep() {
+  void submitCurrentAnswer();
   emit("next-step");
 }
 
-async function onExpired() {
-  await submitCurrentAnswer();
+function onExpired() {
+  void submitCurrentAnswer();
   emit("next-step");
 }
 

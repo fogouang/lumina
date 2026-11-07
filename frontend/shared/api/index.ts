@@ -133,6 +133,7 @@ export { SlotsType } from './models/SlotsType';
 export type { StudentSubscriptionResponse } from './models/StudentSubscriptionResponse';
 export type { SubmitAnswerRequest } from './models/SubmitAnswerRequest';
 export type { SubmitAnswerResponse } from './models/SubmitAnswerResponse';
+export type { SubmitAnswersBulkRequest } from './models/SubmitAnswersBulkRequest';
 export type { SubmitOralExpressionRequest } from './models/SubmitOralExpressionRequest';
 export type { SubmitWrittenExpressionRequest } from './models/SubmitWrittenExpressionRequest';
 export type { SubscriptionCreateB2C } from './models/SubscriptionCreateB2C';
