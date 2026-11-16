@@ -39,6 +39,7 @@
         </span>
         <p class="font-semibold text-ink">Aucune tentative trouvée</p>
         <AppCta
+          v-if="activeFilter === 'all'"
           to="/epreuve/comprehension-ecrite/series"
           label="Commencer un test"
           icon="pi pi-play"
@@ -71,9 +72,9 @@
                 <i class="pi pi-book" />
               </span>
               <div>
-                <p class="font-heading font-bold text-ink">Série {{ group.seriesNumber ?? "—" }}</p>
+                <p class="font-heading font-bold text-ink">Série {{ group.seriesNumber ?? "-" }}</p>
                 <p class="mt-0.5 text-sm text-faint">
-                  {{ group.attempts.length }} tentative{{ group.attempts.length > 1 ? "s" : "" }}
+                  {{ group.totalAttempts }} tentative{{ group.totalAttempts > 1 ? "s" : "" }}
                   <template v-if="group.bestScore !== null">
                     · Meilleur score :
                     <strong class="font-semibold text-ink">{{ group.bestScore }}/699</strong>
@@ -84,7 +85,7 @@
 
             <div class="flex items-center gap-3 self-end sm:self-auto">
               <span
-                v-if="group.attempts.length > 1 && group.progressDelta !== null"
+                v-if="group.progressDelta !== null"
                 class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
                 :class="
                   group.progressDelta >= 0
@@ -107,15 +108,15 @@
             </div>
           </button>
 
-          <!-- Tentatives -->
+          <!-- Tentatives (seulement celles qui correspondent au filtre) -->
           <div v-if="expandedGroups.includes(group.seriesId)" class="border-t border-line bg-canvas/60 p-2">
             <div
-              v-for="(attempt, idx) in group.attempts"
+              v-for="attempt in group.attempts"
               :key="attempt.id"
               class="flex flex-col gap-3 rounded-xl p-3 transition-colors hover:bg-card sm:flex-row sm:items-center"
             >
               <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card-2 font-heading text-xs font-bold text-muted">
-                T{{ group.attempts.length - idx }}
+                T{{ attempt.number }}
               </span>
 
               <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm text-faint">
@@ -127,7 +128,7 @@
                   <i class="pi pi-calendar text-[0.7rem]" />
                   {{ formatDate(attempt.started_at) }}
                 </span>
-                <span v-if="attempt.completed_at" class="inline-flex items-center gap-1">
+                <span v-if="attempt.completed_at && attempt.status === 'completed'" class="inline-flex items-center gap-1">
                   <i class="pi pi-clock text-[0.7rem]" />
                   {{ duration(attempt.started_at, attempt.completed_at) }}
                 </span>
@@ -175,18 +176,20 @@ import { site } from "~/config/site";
 
 definePageMeta({ layout: "account", middleware: "auth" });
 
+type FilterValue = "all" | "completed" | "in_progress" | "abandoned";
+// Tentative avec son numéro fixe dans la série (T1 = la plus ancienne)
+type NumberedAttempt = ExamAttemptResponse & { number: number };
+
 const { get } = useApi();
 const loading = ref(true);
 const attempts = ref<ExamAttemptResponse[]>([]);
 const expandedGroups = ref<string[]>([]);
-const activeFilter = ref<"all" | "completed" | "in_progress" | "abandoned">("all");
+const activeFilter = ref<FilterValue>("all");
 
 onMounted(async () => {
   try {
     const res = await get<SuccessResponse_list_ExamAttemptResponse__>("/v1/exam-attempts");
-    attempts.value = (res.data ?? []).sort(
-      (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
-    );
+    attempts.value = res.data ?? [];
     // Déplie le premier groupe par défaut
     const firstGroup = groups.value[0];
     if (firstGroup) expandedGroups.value = [firstGroup.seriesId];
@@ -195,59 +198,82 @@ onMounted(async () => {
   }
 });
 
-// ── Groupement par série ───────────────────────────────────────
+// ── Groupement par série (toutes les tentatives) ──────────────
 const groups = computed(() => {
   const map = new Map<string, ExamAttemptResponse[]>();
   for (const a of attempts.value) {
-    const key = a.series_id;
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(a);
+    if (!map.has(a.series_id)) map.set(a.series_id, []);
+    map.get(a.series_id)!.push(a);
   }
 
-  return Array.from(map.entries()).map(([seriesId, list]) => {
-    const sorted = [...list].sort(
-      (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
-    );
-    const scores = sorted
-      .filter((a) => a.status === "completed")
-      .map((a) => (a.oral_score ?? 0) + (a.written_score ?? 0));
+  return Array.from(map.entries())
+    .map(([seriesId, list]) => {
+      // Plus récente en premier ; numéro fixe : T1 = la plus ancienne
+      const sorted = [...list].sort(
+        (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
+      );
+      const numbered: NumberedAttempt[] = sorted.map((a, idx) => ({
+        ...a,
+        number: sorted.length - idx,
+      }));
 
-    const bestScore = scores.length ? Math.max(...scores) : null;
-    const latestScore = scores[0] ?? null;
-    const previousScore = scores[1] ?? null;
-    const progressDelta =
-      latestScore !== null && previousScore !== null ? latestScore - previousScore : null;
+      const scores = numbered
+        .filter((a) => a.status === "completed")
+        .map((a) => (a.oral_score ?? 0) + (a.written_score ?? 0));
 
-    return {
-      seriesId,
-      seriesNumber: sorted[0]?.series_number ?? null,
-      attempts: sorted,
-      latestStatus: sorted[0]?.status ?? "abandoned",
-      bestScore,
-      progressDelta,
-    };
-  });
+      const bestScore = scores.length ? Math.max(...scores) : null;
+      const latestScore = scores[0] ?? null;
+      const previousScore = scores[1] ?? null;
+      const progressDelta =
+        latestScore !== null && previousScore !== null ? latestScore - previousScore : null;
+
+      return {
+        seriesId,
+        seriesNumber: numbered[0]?.series_number ?? null,
+        attempts: numbered,
+        totalAttempts: numbered.length,
+        latestStatus: numbered[0]?.status ?? "abandoned",
+        latestStartedAt: numbered[0]?.started_at ?? "",
+        bestScore,
+        progressDelta,
+      };
+    })
+    // Séries les plus récemment travaillées en premier
+    .sort((a, b) => new Date(b.latestStartedAt).getTime() - new Date(a.latestStartedAt).getTime());
 });
 
-// ── Filtres ───────────────────────────────────────────────────
-const filters: {
-  label: string;
-  value: "all" | "completed" | "in_progress" | "abandoned";
-}[] = [
+// ── Filtres (sur les tentatives, pas sur les séries) ──────────
+const filters: { label: string; value: FilterValue }[] = [
   { label: "Toutes", value: "all" },
   { label: "Terminées", value: "completed" },
   { label: "En cours", value: "in_progress" },
   { label: "Abandonnées", value: "abandoned" },
 ];
 
-function filterCount(value: string): number {
-  if (value === "all") return groups.value.length;
-  return groups.value.filter((g) => g.attempts.some((a) => a.status === value)).length;
+function filterCount(value: FilterValue): number {
+  if (value === "all") return attempts.value.length;
+  return attempts.value.filter((a) => a.status === value).length;
 }
 
+// Chaque série ne garde que ses tentatives qui correspondent ; une série vide disparaît
 const filteredGroups = computed(() => {
   if (activeFilter.value === "all") return groups.value;
-  return groups.value.filter((g) => g.attempts.some((a) => a.status === activeFilter.value));
+  return groups.value
+    .map((g) => ({
+      ...g,
+      attempts: g.attempts.filter((a) => a.status === activeFilter.value),
+    }))
+    .filter((g) => g.attempts.length > 0);
+});
+
+// Avec un filtre actif, on ouvre les séries trouvées pour voir le résultat directement
+watch(activeFilter, (value) => {
+  if (value === "all") {
+    const firstGroup = groups.value[0];
+    expandedGroups.value = firstGroup ? [firstGroup.seriesId] : [];
+  } else {
+    expandedGroups.value = filteredGroups.value.map((g) => g.seriesId);
+  }
 });
 
 function toggleGroup(id: string) {

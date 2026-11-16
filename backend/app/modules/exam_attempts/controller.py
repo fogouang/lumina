@@ -226,7 +226,22 @@ async def complete_exam(
         message="Examen terminé"
     )
 
-
+@router.post(
+    "/{attempt_id}/abandon",
+    response_model=SuccessResponse[ExamAttemptResponse],
+    summary="Abandonner une tentative en cours",
+)
+async def abandon_attempt(
+    attempt_id: UUID,
+    service: Annotated[ExamAttemptService, Depends(get_attempt_service)] = None,
+    current_user: CurrentUser = None,
+):
+    attempt = await service.abandon_attempt(attempt_id, current_user)
+    return SuccessResponse(
+        data=ExamAttemptResponse.model_validate(attempt),
+        message="Tentative abandonnée",
+    )
+    
 # === COMPREHENSION ANSWERS ===
 
 @router.post(

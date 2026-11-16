@@ -124,6 +124,31 @@ export class ExamAttemptsService {
         });
     }
     /**
+     * Abandonner une tentative en cours
+     * @param attemptId
+     * @param accessToken
+     * @returns SuccessResponse_ExamAttemptResponse_ Successful Response
+     * @throws ApiError
+     */
+    public static abandonAttemptApiV1ExamAttemptsAttemptIdAbandonPost(
+        attemptId: string,
+        accessToken?: (string | null),
+    ): CancelablePromise<SuccessResponse_ExamAttemptResponse_> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/exam-attempts/{attempt_id}/abandon',
+            path: {
+                'attempt_id': attemptId,
+            },
+            cookies: {
+                'access_token': accessToken,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
      * Soumettre une réponse
      * Soumettre une réponse à une question de compréhension.
      *

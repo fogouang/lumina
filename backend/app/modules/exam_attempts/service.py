@@ -200,6 +200,26 @@ class ExamAttemptService:
             "written_score": written_score,
         }
     
+    async def abandon_attempt(
+        self,
+        attempt_id: UUID,
+        current_user: User
+    ) -> ExamAttempt:
+        """
+        Abandonner une tentative en cours (l'élève choisit de recommencer à zéro).
+        Ses réponses restent en base mais la tentative n'est plus reprise.
+        """
+        attempt = await self.get_attempt_by_id(attempt_id, current_user)
+
+        if attempt.status != AttemptStatus.IN_PROGRESS:
+            raise BadRequestException(detail="Cette tentative n'est pas en cours")
+
+        return await self.repo.update(
+            attempt_id,
+            status=AttemptStatus.ABANDONED,
+            completed_at=datetime.now(timezone.utc),
+        )
+        
     # === COMPREHENSION ANSWERS ===
     
     async def submit_answer(
@@ -420,12 +440,6 @@ class ExamAttemptService:
 
         oral = summary[QuestionType.ORAL]
         written = summary[QuestionType.WRITTEN]
-
-        await self.repo.update(
-            attempt_id,
-            oral_score=oral["score"],
-            written_score=written["score"],
-        )
 
         return {
             "oral_score": oral["score"],

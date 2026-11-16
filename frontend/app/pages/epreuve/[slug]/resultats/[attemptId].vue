@@ -2,11 +2,7 @@
   <div v-if="attempt" class="min-h-screen bg-canvas">
     <!-- Hero -->
     <section class="featured-panel px-4 pb-32 pt-32 sm:px-6 lg:pt-40">
-      <div
-        class="bg-grid animate-grid-drift pointer-events-none absolute inset-0"
-        style="--app-line: rgba(255, 255, 255, 0.06)"
-      />
-      <div
+     <div
         class="relative mx-auto flex max-w-3xl flex-col items-center text-center"
       >
         <span

@@ -105,10 +105,10 @@
         </button>
       </aside>
 
-      <!-- Zone question -->
+      <!-- Zone question (un seul panneau monté : sinon deux lecteurs audio jouent en même temps) -->
       <main class="min-w-0 flex-1 overflow-y-auto p-5">
         <ExamQuestionPanel
-          v-if="currentQuestion"
+          v-if="currentQuestion && isDesktop === true"
           :question="currentQuestion"
           :selected="answers[currentQuestion.id] ?? null"
           :current-index="currentIndex"
@@ -130,7 +130,7 @@
         :total-seconds="totalSeconds"
         :current-index="currentIndex"
         :total="questions.length"
-        :answered-count="Object.keys(answers).length"
+        :answered-count="answeredInStep"
         @open-nav="navOpen = true"
         @quit="emit('quit')"
         @expired="onExpired"
@@ -139,7 +139,7 @@
       <!-- Question -->
       <div class="flex-1 overflow-y-auto p-3 pb-0">
         <ExamQuestionPanel
-          v-if="currentQuestion"
+          v-if="currentQuestion && isDesktop === false"
           :question="currentQuestion"
           :selected="answers[currentQuestion.id] ?? null"
           :current-index="currentIndex"
@@ -199,6 +199,7 @@ const emit = defineEmits<{
 }>();
 
 const { post } = useApi();
+const { mediaUrl } = useMedia();
 
 const answers = computed({
   get: () => props.modelValue,
@@ -214,6 +215,25 @@ const currentQuestion = computed(
   () => props.questions[currentIndex.value] ?? null,
 );
 
+// ── Un seul panneau de question à la fois (desktop OU mobile) ──
+// Les deux blocs existent dans la page ; sans ça, deux lecteurs audio joueraient ensemble.
+const isDesktop = ref<boolean | null>(null);
+let desktopQuery: MediaQueryList | null = null;
+
+function updateIsDesktop() {
+  isDesktop.value = desktopQuery?.matches ?? false;
+}
+
+onMounted(() => {
+  desktopQuery = window.matchMedia("(min-width: 1024px)");
+  updateIsDesktop();
+  desktopQuery.addEventListener("change", updateIsDesktop);
+});
+
+onBeforeUnmount(() => {
+  desktopQuery?.removeEventListener("change", updateIsDesktop);
+});
+
 // Progression du module en cours (affichage)
 const answeredInStep = computed(
   () => props.questions.filter((q) => answersMap.value[q.id]).length,
@@ -224,6 +244,45 @@ const progress = computed(() =>
     : 0,
 );
 
+// ── Préchargement des 2 questions suivantes (audio + image) ──
+const preloaded = new Set<string>();
+// On garde une référence pour que le navigateur n'interrompe pas le téléchargement
+const preloadRefs: (HTMLAudioElement | HTMLImageElement)[] = [];
+
+function preloadQuestion(q?: QuestionResponse) {
+  if (!q || import.meta.server) return;
+
+  const audioUrl = q.audio_url ? mediaUrl(q.audio_url) : null;
+  if (audioUrl && !preloaded.has(audioUrl)) {
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.src = audioUrl;
+    preloadRefs.push(audio);
+    preloaded.add(audioUrl);
+  }
+
+  const imageUrl = q.image_url ? mediaUrl(q.image_url) : null;
+  if (imageUrl && !preloaded.has(imageUrl)) {
+    const img = new Image();
+    img.src = imageUrl;
+    preloadRefs.push(img);
+    preloaded.add(imageUrl);
+  }
+
+  // Limiter la mémoire : on ne garde que les derniers préchargements
+  while (preloadRefs.length > 8) preloadRefs.shift();
+}
+
+watch(
+  currentIndex,
+  (i) => {
+    preloadQuestion(props.questions[i + 1]);
+    preloadQuestion(props.questions[i + 2]);
+  },
+  { immediate: true },
+);
+
+// ── Réponses ──────────────────────────────────────────────────
 function onSelect(key: string) {
   if (!currentQuestion.value) return;
   answers.value = { ...answers.value, [currentQuestion.value.id]: key };
@@ -239,7 +298,7 @@ async function submitCurrentAnswer() {
       selected_answer: selected,
     });
   } catch {
-    /* silencieux */
+    /* silencieux : l'envoi groupé à "Terminer" rattrape */
   }
 }
 
@@ -274,7 +333,11 @@ function onFinishStep() {
   emit("next-step");
 }
 
+// Deux chronos existent (desktop + mobile) : on ne termine qu'une seule fois
+let expiredHandled = false;
 function onExpired() {
+  if (expiredHandled) return;
+  expiredHandled = true;
   void submitCurrentAnswer();
   emit("next-step");
 }

@@ -34,7 +34,8 @@
       </div>
     </div>
 
-    <template v-else>
+    <!-- Le module ne démarre qu'une fois le choix fait (reprise ou nouveau départ) -->
+    <template v-else-if="ready">
       <!-- CO -->
       <ExamStepComprehension
         v-if="moduleKey === 'co' && attemptId && oralQuestions.length"
@@ -83,6 +84,53 @@
         @quit="onQuit"
       />
     </template>
+
+    <!-- Reprendre ou recommencer -->
+    <Dialog
+      v-model:visible="resumeDialog"
+      modal
+      :closable="false"
+      :draggable="false"
+      :style="{ width: '28rem' }"
+      :breakpoints="{ '640px': '94vw' }"
+      :pt="{ mask: { class: 'backdrop-blur-sm' } }"
+    >
+      <template #header>
+        <div class="flex items-center gap-3">
+          <span
+            class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"
+          >
+            <i class="pi pi-history" />
+          </span>
+          <h3 class="font-heading text-lg font-bold text-ink">
+            Module déjà commencé
+          </h3>
+        </div>
+      </template>
+      <p class="leading-relaxed text-muted">
+        Vous avez commencé ce module avec
+        <strong class="text-ink"
+          >{{ resumeCount }} réponse{{ resumeCount > 1 ? "s" : "" }}
+          enregistrée{{ resumeCount > 1 ? "s" : "" }}</strong
+        >. Voulez-vous reprendre là où vous en étiez, ou recommencer à zéro ?
+      </p>
+      <template #footer>
+        <AppButton
+          label="Recommencer à zéro"
+          icon="pi pi-refresh"
+          variant="ghost"
+          :loading="restarting"
+          @click="restartAttempt"
+        />
+        <AppButton
+          label="Reprendre"
+          icon="pi pi-play"
+          variant="gradient"
+          :disabled="restarting"
+          @click="resumeAttempt"
+        />
+      </template>
+    </Dialog>
 
     <!-- Terminer -->
     <Dialog
@@ -234,6 +282,11 @@ const syncError = ref(false);
 const confirmFinish = ref(false);
 const confirmQuit = ref(false);
 
+// Reprise d'une tentative en cours : l'élève choisit avant que le module démarre
+const ready = ref(false);
+const resumeDialog = ref(false);
+const restarting = ref(false);
+
 const attemptId = ref<string | null>(null);
 const oralQuestions = ref<QuestionResponse[]>([]);
 const writtenQuestions = ref<QuestionResponse[]>([]);
@@ -241,6 +294,7 @@ const writtenTasks = ref<ExpressionTaskResponse[]>([]);
 const oralTasks = ref<ExpressionTaskResponse[]>([]);
 const answers = ref<Record<string, string>>({});
 const aiCredits = computed(() => sub.aiCreditsRemaining ?? 0);
+const moduleStartedAt = ref<number>(Date.now());
 
 const moduleLabels: Record<string, string> = {
   co: "Compréhension Orale",
@@ -261,11 +315,17 @@ const unansweredInModule = computed(
   () => moduleQuestionIds.value.filter((id) => !answers.value[id]).length,
 );
 
+// Réponses déjà données dans ce module (dialog de reprise)
+const resumeCount = computed(
+  () => moduleQuestionIds.value.filter((id) => answers.value[id]).length,
+);
+
 onMounted(async () => {
   try {
     await sub.fetchMySubscriptions();
 
-    // Tentative
+    // Tentative : nouvelle, ou reprise d'une tentative en cours
+    let isResumed = false;
     try {
       const res = await post<SuccessResponse_ExamAttemptResponse_>(
         "/v1/exam-attempts",
@@ -280,8 +340,10 @@ onMounted(async () => {
       const ex = (list.data ?? []).find(
         (a) => a.series_id === seriesId && a.status === "in_progress",
       );
-      if (ex) attemptId.value = ex.id;
-      else throw new Error("Impossible de démarrer le module.");
+      if (ex) {
+        attemptId.value = ex.id;
+        isResumed = true;
+      } else throw new Error("Impossible de démarrer le module.");
     }
 
     // Questions (seulement si CO ou CE)
@@ -310,12 +372,55 @@ onMounted(async () => {
       writtenTasks.value = allT.filter((t) => t.type === "written");
       oralTasks.value = allT.filter((t) => t.type === "oral");
     }
+
+    // Reprise avec des réponses dans ce module : on demande avant de démarrer
+    if (isResumed && resumeCount.value > 0) {
+      resumeDialog.value = true;
+    } else {
+      startModule();
+    }
   } catch (err: unknown) {
     error.value = (err as Error)?.message ?? "Une erreur est survenue.";
   } finally {
     loading.value = false;
   }
 });
+
+function startModule() {
+  moduleStartedAt.value = Date.now();
+  ready.value = true;
+}
+
+function resumeAttempt() {
+  resumeDialog.value = false;
+  startModule();
+}
+
+async function restartAttempt() {
+  if (!attemptId.value) return;
+  restarting.value = true;
+  try {
+    // 1. Abandonner l'ancienne tentative
+    await post(`/v1/exam-attempts/${attemptId.value}/abandon`);
+    examAnswers.clearLocal(attemptId.value);
+
+    // 2. En créer une nouvelle, vierge
+    const res = await post<SuccessResponse_ExamAttemptResponse_>(
+      "/v1/exam-attempts",
+      { series_id: seriesId },
+    );
+    attemptId.value = res.data?.id ?? null;
+    answers.value = {};
+
+    resumeDialog.value = false;
+    startModule();
+  } catch {
+    resumeDialog.value = false;
+    error.value = "Impossible de recommencer le module. Réessayez.";
+  } finally {
+    restarting.value = false;
+  }
+}
 
 // Chaque réponse est aussi gardée sur l'appareil
 watch(
@@ -331,8 +436,6 @@ function onDone() {
   syncError.value = false;
   confirmFinish.value = true;
 }
-
-const moduleStartedAt = ref<number>(Date.now());
 
 async function onFinish() {
   if (!attemptId.value) return;

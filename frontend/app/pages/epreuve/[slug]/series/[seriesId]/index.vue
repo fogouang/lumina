@@ -1,18 +1,19 @@
 <template>
   <div class="min-h-screen bg-canvas">
     <!-- Chargement -->
-    <div v-if="loading" class="flex min-h-screen flex-col items-center justify-center gap-3">
+    <div
+      v-if="loading"
+      class="flex min-h-screen flex-col items-center justify-center gap-3"
+    >
       <i class="pi pi-spin pi-spinner text-3xl text-primary" />
       <p class="text-sm text-muted">Chargement de la série...</p>
     </div>
 
     <template v-else>
       <!-- Hero -->
-      <section class="featured-panel px-4 pb-36 pt-14 text-center sm:px-6 lg:pt-20">
-        <div
-          class="bg-grid animate-grid-drift pointer-events-none absolute inset-0"
-          style="--app-line: rgba(255, 255, 255, 0.06)"
-        />
+      <section
+        class="featured-panel px-4 pb-36 pt-14 text-center sm:px-6 lg:pt-20"
+      >
         <div class="relative mx-auto flex max-w-3xl flex-col items-center">
           <NuxtLink
             :to="`/epreuve/${slug}/series`"
@@ -38,7 +39,12 @@
       <section class="relative z-10 -mt-24 px-4 pb-20 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-5xl">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div v-for="(mod, i) in modules" :key="mod.key" v-reveal="{ delay: 250 + i * 90 }" class="h-full">
+            <div
+              v-for="(mod, i) in modules"
+              :key="mod.key"
+              v-reveal="{ delay: 250 + i * 90 }"
+              class="h-full"
+            >
               <button
                 type="button"
                 class="group flex h-full w-full flex-col items-center gap-4 rounded-card border border-line bg-card p-6 text-center shadow-lift transition-all duration-300 ease-spring hover:-translate-y-1.5 hover:border-primary-200 dark:hover:border-primary-800"
@@ -50,22 +56,32 @@
                   <i :class="[mod.icon, 'text-2xl']" />
                 </span>
 
-                <p class="font-heading font-bold leading-tight text-ink">{{ mod.label }}</p>
+                <p class="font-heading font-bold leading-tight text-ink">
+                  {{ mod.label }}
+                </p>
 
                 <div class="flex flex-wrap justify-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 rounded-full bg-card-2 px-2.5 py-1 text-xs text-muted">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-card-2 px-2.5 py-1 text-xs text-muted"
+                  >
                     <i class="pi pi-clock text-[0.65rem]" />
                     {{ mod.duration }}
                   </span>
-                  <span class="inline-flex items-center gap-1 rounded-full bg-card-2 px-2.5 py-1 text-xs text-muted">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-card-2 px-2.5 py-1 text-xs text-muted"
+                  >
                     <i class="pi pi-list text-[0.65rem]" />
                     {{ mod.questions }}
                   </span>
                 </div>
 
-                <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                <span
+                  class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
+                >
                   Commencer
-                  <i class="pi pi-arrow-right text-xs transition-transform duration-300 ease-spring group-hover:translate-x-1" />
+                  <i
+                    class="pi pi-arrow-right text-xs transition-transform duration-300 ease-spring group-hover:translate-x-1"
+                  />
                 </span>
               </button>
             </div>
@@ -77,12 +93,18 @@
             class="mt-8 flex flex-col items-center gap-4 rounded-card border-2 border-dashed border-line bg-card/60 p-6 text-center sm:flex-row sm:justify-between sm:text-left"
           >
             <div class="flex items-center gap-4">
-              <span class="grid size-12 shrink-0 place-items-center rounded-leaf bg-accent-100 text-accent-800 dark:bg-accent-950 dark:text-accent-300">
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-leaf bg-accent-100 text-accent-800 dark:bg-accent-950 dark:text-accent-300"
+              >
                 <i class="pi pi-forward text-lg" />
               </span>
               <div>
-                <p class="font-heading font-bold text-ink">Conditions réelles de l'examen</p>
-                <p class="mt-0.5 text-sm text-muted">Enchaînez les 4 modules à la suite, comme le jour J.</p>
+                <p class="font-heading font-bold text-ink">
+                  Conditions réelles de l'examen
+                </p>
+                <p class="mt-0.5 text-sm text-muted">
+                  Enchaînez les 4 modules à la suite, comme le jour J.
+                </p>
               </div>
             </div>
             <AppButton
@@ -100,41 +122,67 @@
 </template>
 
 <script setup lang="ts">
-import type { SeriesListResponse } from '#shared/api/models/SeriesListResponse'
-import { site } from '~/config/site'
+import type { SeriesListResponse } from "#shared/api/models/SeriesListResponse";
+import { site } from "~/config/site";
 
-definePageMeta({ middleware: 'auth', layout: 'exam' })
+definePageMeta({ middleware: "auth", layout: "exam" });
 
-const route  = useRoute()
-const router = useRouter()
-const slug     = route.params.slug as string
-const seriesId = route.params.seriesId as string
+const route = useRoute();
+const router = useRouter();
+const slug = route.params.slug as string;
+const seriesId = route.params.seriesId as string;
 
-const seriesStore = useSeriesStore()
-const loading     = ref(true)
-const serieNumber = ref<number | string>('')
+const seriesStore = useSeriesStore();
+const loading = ref(true);
+const serieNumber = ref<number | string>("");
 
 const modules = [
-  { key: 'co', label: 'Compréhension Orale',  icon: 'pi pi-headphones',   duration: '35 min', questions: '39 questions' },
-  { key: 'ce', label: 'Compréhension Écrite', icon: 'pi pi-book',          duration: '60 min', questions: '39 questions' },
-  { key: 'ee', label: 'Expression Écrite',    icon: 'pi pi-pen-to-square', duration: '60 min', questions: '3 tâches'     },
-  { key: 'eo', label: 'Expression Orale',     icon: 'pi pi-microphone',    duration: '12 min', questions: '3 tâches'     },
-]
+  {
+    key: "co",
+    label: "Compréhension Orale",
+    icon: "pi pi-headphones",
+    duration: "35 min",
+    questions: "39 questions",
+  },
+  {
+    key: "ce",
+    label: "Compréhension Écrite",
+    icon: "pi pi-book",
+    duration: "60 min",
+    questions: "39 questions",
+  },
+  {
+    key: "ee",
+    label: "Expression Écrite",
+    icon: "pi pi-pen-to-square",
+    duration: "60 min",
+    questions: "3 tâches",
+  },
+  {
+    key: "eo",
+    label: "Expression Orale",
+    icon: "pi pi-microphone",
+    duration: "12 min",
+    questions: "3 tâches",
+  },
+];
 
 onMounted(async () => {
-  await seriesStore.fetchSeries()
-  const serie = seriesStore.series.find((s: SeriesListResponse) => s.id === seriesId)
-  serieNumber.value = serie?.number ?? ''
-  loading.value = false
-})
+  await seriesStore.fetchSeries();
+  const serie = seriesStore.series.find(
+    (s: SeriesListResponse) => s.id === seriesId,
+  );
+  serieNumber.value = serie?.number ?? "";
+  loading.value = false;
+});
 
 function launchModule(moduleKey: string) {
-  router.push(`/epreuve/${slug}/series/${seriesId}/module/${moduleKey}`)
+  router.push(`/epreuve/${slug}/series/${seriesId}/module/${moduleKey}`);
 }
 
 function launchFull() {
-  router.push(`/epreuve/${slug}/series/${seriesId}/complet`)
+  router.push(`/epreuve/${slug}/series/${seriesId}/complet`);
 }
 
-useHead({ title: `Choisir un module | ${site.name}` })
+useHead({ title: `Choisir un module | ${site.name}` });
 </script>

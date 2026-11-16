@@ -71,7 +71,9 @@
       <!-- Audio (oral) -->
       <ExamAudioPlayer
         v-if="question.type === 'oral' && question.audio_url"
+        :key="question.id"
         :src="mediaUrl(question.audio_url) ?? ''"
+        :autoplay="true"
       />
     </div>
 
