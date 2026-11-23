@@ -1,548 +1,440 @@
 <template>
-  <div class="flex min-h-[calc(100vh-56px)]">
-    <!-- ── SIDEBAR GAUCHE ── -->
-    <aside
-      class="hidden lg:flex flex-col w-56 bg-(--bg-card) border-r border-(--border-color) sticky top-0 h-screen overflow-y-auto shrink-0"
+  <div class="min-h-screen bg-canvas">
+    <!-- Barre du haut (comme le simulateur) -->
+    <header
+      class="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur-md"
     >
-      <p
-        class="text-[10px] font-bold uppercase tracking-widest text-(--text-tertiary) px-4 pt-4 pb-2"
-      >
-        Navigation
-      </p>
+      <div class="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
+        <div class="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            aria-label="Quitter le module"
+            class="grid size-9 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-card-2 hover:text-primary"
+            @click="emit('quit')"
+          >
+            <i class="pi pi-arrow-left text-sm" />
+          </button>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold leading-tight text-ink">
+              Expression écrite
+            </p>
+            <p class="truncate text-xs text-muted">3 tâches · 60 minutes</p>
+          </div>
+        </div>
 
-      <button
-        v-for="(t, i) in tasksMeta"
-        :key="t.key"
-        class="flex items-center gap-2.5 px-3 py-2.5 mx-2 rounded-xl border text-left transition-all"
-        :class="
-          activeTask === i
-            ? 'bg-primary-50 border-primary-200'
-            : 'border-transparent hover:bg-(--bg-hover)'
-        "
-        @click="activeTask = i"
-      >
-        <div
-          class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
-          :class="isTaskDone(i) ? 'bg-green-500' : 'bg-gradient-primary'"
+        <div v-if="!correction" class="flex flex-1 justify-center">
+          <div
+            class="flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm font-bold tabular-nums"
+            :class="{
+              'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300':
+                timeLeft > 20 * 60,
+              'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300':
+                timeLeft <= 20 * 60 && timeLeft > 10 * 60,
+              'animate-pulse border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300':
+                timeLeft <= 10 * 60,
+            }"
+          >
+            <i class="pi pi-clock" />
+            {{ formattedTime }}
+          </div>
+        </div>
+        <div v-else class="flex-1" />
+
+        <button
+          type="button"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold transition-colors"
+          :class="
+            aiCredits > 0
+              ? 'bg-accent-100 text-accent-800 hover:bg-accent-200 dark:bg-accent-500/15 dark:text-accent-300'
+              : 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300'
+          "
+          aria-label="Acheter des crédits IA"
+          @click="openBuyCredits()"
         >
-          <i v-if="isTaskDone(i)" class="pi pi-check text-[10px]" />
-          <span v-else>{{ i + 1 }}</span>
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-(--text-primary) truncate">
-            {{ t.shortLabel }}
-          </p>
-          <p class="text-[10px] text-(--text-tertiary) font-mono">
-            {{ wc(answers[t.key]) }}/{{ t.max }}
-          </p>
-        </div>
-      </button>
+          <i class="pi pi-bolt text-xs" />
+          {{ aiCredits }} crédit{{ aiCredits > 1 ? "s" : "" }}
+        </button>
+      </div>
+    </header>
 
-      <!-- Actions sidebar -->
-      <div
+    <div class="flex min-h-[calc(100vh-3.5rem)]">
+      <!-- Navigation (gauche) -->
+      <aside
         v-if="!correction"
-        class="mt-auto p-3 border-t border-(--border-color) flex flex-col gap-2"
+        class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-card lg:flex"
       >
-        <!-- Soumettre IA -->
-        <Button
-          v-if="aiCredits > 0"
-          label="Soumettre"
-          icon="pi pi-sparkles"
-          icon-pos="right"
-          :loading="submitting"
-          :disabled="!allAnswered"
-          class="bg-gradient-primary border-none font-bold w-full text-sm"
-          @click="submitAll"
-        />
-        <!-- Télécharger PDF -->
-        <Button
-          label="Télécharger PDF"
-          icon="pi pi-download"
-          icon-pos="right"
-          :loading="generatingPdf"
-          :disabled="!allAnswered"
-          outlined
-          class="w-full text-sm"
-          @click="downloadPdf"
-        />
-        <p class="text-[10px] text-(--text-tertiary) text-center leading-snug">
-          <span v-if="!allAnswered">Complétez les 3 tâches</span>
-          <span v-else-if="aiCredits > 0"
-            >Prêt · <strong>1 crédit IA</strong></span
-          >
-          <span v-else>Pas de crédits — téléchargez votre devoir</span>
-        </p>
-      </div>
-    </aside>
-
-    <!-- ── ZONE CENTRALE ── -->
-    <main class="flex-1 min-w-0 px-4 lg:px-6 py-5 flex flex-col gap-4">
-      <!-- Alerte pas de crédits -->
-      <div
-        v-if="aiCredits === 0 && !correction"
-        class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4"
-      >
-        <i class="pi pi-exclamation-triangle text-amber-500 shrink-0 mt-0.5" />
-        <div class="flex-1">
-          <p class="font-bold text-amber-800 text-sm mb-0.5">
-            Pas de crédits IA
-          </p>
-          <p class="text-sm text-amber-700">
-            Rédigez vos 3 tâches puis téléchargez votre devoir en PDF.
-          </p>
-        </div>
-      </div>
-
-      <!-- ── RÉDACTION ── -->
-      <template v-if="!correction">
-        <div
-          class="bg-(--bg-card) border border-(--border-color) rounded-2xl overflow-hidden"
+        <p
+          class="px-4 pb-2 pt-4 text-[0.65rem] font-bold uppercase tracking-widest text-faint"
         >
-          <!-- Header tâche active -->
-          <div
-            class="flex items-center gap-3 px-5 py-3.5 border-b border-(--border-color) bg-(--bg-ground)"
-          >
-            <div
-              class="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center text-white font-bold text-sm shrink-0"
-            >
-              {{ activeTask + 1 }}
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-bold text-(--text-primary)">
-                {{ currentMeta.label }}
-              </p>
-              <p class="text-xs text-(--text-tertiary)">
-                {{ currentMeta.min }}–{{ currentMeta.max }} mots recommandés
-              </p>
-            </div>
-            <Tag
-              :value="currentMeta.typeLabel"
-              severity="warning"
-              class="shrink-0"
-            />
-          </div>
-
-          <!-- Consigne -->
-          <div class="px-5 py-4 border-b border-(--border-color)">
-            <template v-if="activeTask === 0">
-              <p class="text-sm text-(--text-primary) leading-relaxed">
-                {{ tasks[0]?.instruction_text }}
-              </p>
-            </template>
-            <template v-else-if="activeTask === 1">
-              <p class="text-sm text-(--text-primary) leading-relaxed">
-                {{ tasks[1]?.instruction_text }}
-              </p>
-            </template>
-            <template v-else>
-              <h3 class="text-base font-bold text-(--text-primary) mb-3">
-                {{ tasks[2]?.title }}
-              </h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div
-                  v-if="tasks[2]?.document_1"
-                  class="bg-amber-50 border border-amber-200 rounded-xl p-3.5"
-                >
-                  <p
-                    class="text-[10px] font-bold text-amber-700 uppercase tracking-wide mb-1.5"
-                  >
-                    Document 1
-                  </p>
-                  <p class="text-sm text-(--text-primary) leading-relaxed">
-                    {{ tasks[2].document_1 }}
-                  </p>
-                </div>
-                <div
-                  v-if="tasks[2]?.document_2"
-                  class="bg-blue-50 border border-blue-200 rounded-xl p-3.5"
-                >
-                  <p
-                    class="text-[10px] font-bold text-blue-700 uppercase tracking-wide mb-1.5"
-                  >
-                    Document 2
-                  </p>
-                  <p class="text-sm text-(--text-primary) leading-relaxed">
-                    {{ tasks[2].document_2 }}
-                  </p>
-                </div>
-              </div>
-            </template>
-          </div>
-
-          <!-- Textarea -->
-          <Textarea
-            v-model="answers[currentMeta.key]"
-            :rows="11"
-            fluid
-            :placeholder="`Rédigez votre ${currentMeta.typeLabel.toLowerCase()} ici…`"
-            class="text-sm leading-relaxed rounded-none border-x-0 border-b-0"
-          />
-
-          <!-- Footer compteur -->
-          <div
-            class="flex items-center justify-between px-5 py-2.5 border-t border-(--border-color) bg-(--bg-ground)"
+          Navigation
+        </p>
+        <div class="flex flex-col gap-1 px-2">
+          <button
+            v-for="(t, i) in tasksMeta"
+            :key="t.key"
+            type="button"
+            class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all"
+            :class="
+              activeTask === i
+                ? 'border-primary/30 bg-primary/5'
+                : 'border-transparent hover:bg-card-2'
+            "
+            @click="activeTask = i"
           >
             <span
-              class="text-xs font-mono font-semibold"
+              class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
               :class="
-                wcClass(
-                  wc(answers[currentMeta.key]),
-                  currentMeta.min,
-                  currentMeta.max,
-                )
+                isTaskDone(i)
+                  ? 'bg-linear-to-b from-emerald-400 to-emerald-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.2)]'
+                  : 'brand-gradient shadow-[inset_0_-2px_0_rgb(0_0_0/0.2)]'
               "
             >
-              {{ wc(answers[currentMeta.key]) }} / {{ currentMeta.max }} mots
+              <i v-if="isTaskDone(i)" class="pi pi-check text-[0.65rem]" />
+              <span v-else>{{ i + 1 }}</span>
             </span>
-            <span
-              v-if="wc(answers[currentMeta.key]) >= currentMeta.min"
-              class="text-xs text-green-600 flex items-center gap-1"
-            >
-              <i class="pi pi-check-circle" /> Minimum atteint
-            </span>
-          </div>
+            <div class="min-w-0">
+              <p class="truncate text-xs font-semibold text-ink">
+                {{ t.shortLabel }}
+              </p>
+              <p class="font-mono text-[0.65rem] tabular-nums text-faint">
+                {{ wc(answers[t.key]) }}/{{ t.max }}
+              </p>
+            </div>
+          </button>
         </div>
 
-        <!-- Navigation mobile -->
-        <div class="flex items-center justify-between gap-3 lg:hidden">
-          <Button
-            icon="pi pi-chevron-left"
-            outlined
-            :disabled="activeTask === 0"
-            @click="activeTask--"
-          />
-          <span class="text-sm font-semibold text-(--text-secondary)"
-            >Tâche {{ activeTask + 1 }} / 3</span
-          >
-          <Button
-            v-if="activeTask < 2"
-            label="Suivant"
-            icon="pi pi-chevron-right"
-            icon-pos="right"
-            outlined
-            @click="activeTask++"
-          />
-          <Button
-            v-else-if="aiCredits > 0"
+        <div
+          v-if="!correction"
+          class="mt-auto flex flex-col gap-2 border-t border-line p-3"
+        >
+          <AppButton
+            v-if="aiCredits > 0"
             label="Soumettre"
-            icon="pi pi-sparkles"
+            icon="pi pi-bolt"
             icon-pos="right"
+            variant="gradient"
+            block
             :loading="submitting"
             :disabled="!allAnswered"
-            class="bg-gradient-primary border-none font-bold"
             @click="submitAll"
           />
-          <Button
-            v-else
+          <AppButton
             label="Télécharger PDF"
             icon="pi pi-download"
             icon-pos="right"
+            variant="secondary"
+            block
             :loading="generatingPdf"
             :disabled="!allAnswered"
-            outlined
             @click="downloadPdf"
           />
-        </div>
-      </template>
-
-      <!-- ── RÉSULTATS CORRECTION IA ── -->
-      <template v-else>
-        <!-- Score hero -->
-        <div
-          class="bg-gradient-primary rounded-2xl p-8 text-center text-white flex flex-col items-center gap-2"
-        >
-          <i class="pi pi-check-circle text-5xl opacity-90" />
-          <p class="text-6xl font-extrabold leading-none">
-            {{ correction.global_assessment.overall_score
-            }}<span class="text-2xl opacity-60">/20</span>
-          </p>
-          <p class="text-lg font-semibold opacity-80">
-            Niveau {{ correction.global_assessment.cecrl_level }}
-          </p>
-          <p class="text-sm opacity-70 max-w-sm leading-relaxed">
-            {{ correction.global_assessment.appreciation }}
+          <p class="text-center text-[0.65rem] leading-snug text-faint">
+            <span v-if="!allAnswered">Complétez les 3 tâches</span>
+            <span v-else-if="aiCredits > 0"
+              >Prêt · <strong class="text-ink">1 crédit IA</strong></span
+            >
+            <span v-else>Pas de crédit : téléchargez votre devoir</span>
           </p>
         </div>
+      </aside>
 
-        <!-- Critères -->
+      <!-- Zone centrale -->
+      <main
+        class="flex min-w-0 flex-1 flex-col gap-4 px-4 py-5 lg:px-6"
+        :class="correction ? 'mx-auto w-full max-w-6xl' : ''"
+      >
+        <!-- Pas de crédits -->
         <div
-          class="bg-(--bg-card) border border-(--border-color) rounded-2xl p-5"
+          v-if="aiCredits === 0 && !correction"
+          class="flex flex-col gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-4 sm:flex-row sm:items-center dark:border-accent-500/25 dark:bg-accent-500/10"
         >
-          <h3
-            class="font-bold text-(--text-primary) mb-4 flex items-center gap-2 text-sm"
-          >
-            <i class="pi pi-chart-bar text-primary-500" /> Scores par critère
-          </h3>
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <div
-              v-for="item in criteriaItems"
-              :key="item.label"
-              class="bg-(--bg-ground) rounded-xl p-3 text-center"
-            >
-              <p class="text-xl font-extrabold text-primary-600 mb-0.5">
-                {{ item.score
-                }}<span class="text-sm opacity-60">/{{ item.max }}</span>
-              </p>
-              <p class="text-xs font-semibold text-(--text-secondary) mb-1">
-                {{ item.label }}
-              </p>
-              <p class="text-xs text-(--text-tertiary) leading-relaxed">
-                {{ item.feedback }}
-              </p>
-            </div>
+          <i
+            class="pi pi-exclamation-triangle shrink-0 text-accent-700 dark:text-accent-300"
+          />
+          <div class="flex-1 text-sm">
+            <p class="font-bold text-ink">Pas de crédit IA</p>
+            <p class="text-muted">
+              Vous pouvez rédiger et télécharger votre devoir en PDF. Pour
+              obtenir votre note et la correction, il faut au moins 1 crédit.
+            </p>
           </div>
-        </div>
-
-        <!-- Feedbacks par tâche -->
-        <div
-          v-if="correction.task_feedbacks"
-          class="bg-(--bg-card) border border-(--border-color) rounded-2xl p-5"
-        >
-          <h3
-            class="font-bold text-(--text-primary) mb-4 flex items-center gap-2 text-sm"
-          >
-            <i class="pi pi-file-edit text-primary-500" /> Versions corrigées
-            par tâche
-          </h3>
-          <div class="flex flex-col gap-4">
-            <div v-for="(tKey, idx) in ['task1', 'task2', 'task3']" :key="tKey">
-              <div
-                v-if="correction.task_feedbacks[tKey]"
-                class="border border-(--border-color) rounded-xl overflow-hidden"
-              >
-                <div
-                  class="flex items-center gap-2 px-4 py-3 bg-(--bg-ground) border-b border-(--border-color)"
-                >
-                  <div
-                    class="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-white text-xs font-bold shrink-0"
-                  >
-                    {{ idx + 1 }}
-                  </div>
-                  <span class="font-semibold text-sm text-(--text-primary)">{{
-                    [
-                      "Tâche 1 — Message",
-                      "Tâche 2 — Narration",
-                      "Tâche 3 — Argumentation",
-                    ][idx]
-                  }}</span>
-                </div>
-                <div
-                  class="px-4 py-3 grid grid-cols-1 md:grid-cols-2 gap-3 border-b border-(--border-color)"
-                >
-                  <div
-                    v-if="
-                      correction.task_feedbacks[tKey].main_strengths?.length
-                    "
-                  >
-                    <p class="text-xs font-semibold text-green-700 mb-1">
-                      Points forts
-                    </p>
-                    <ul class="flex flex-col gap-1">
-                      <li
-                        v-for="s in correction.task_feedbacks[tKey]
-                          .main_strengths"
-                        :key="s"
-                        class="text-xs text-green-700 flex items-start gap-1"
-                      >
-                        <i class="pi pi-check shrink-0 mt-0.5" />{{ s }}
-                      </li>
-                    </ul>
-                  </div>
-                  <div
-                    v-if="
-                      correction.task_feedbacks[tKey].main_weaknesses?.length
-                    "
-                  >
-                    <p class="text-xs font-semibold text-red-700 mb-1">
-                      Points à améliorer
-                    </p>
-                    <ul class="flex flex-col gap-1">
-                      <li
-                        v-for="w in correction.task_feedbacks[tKey]
-                          .main_weaknesses"
-                        :key="w"
-                        class="text-xs text-red-700 flex items-start gap-1"
-                      >
-                        <i class="pi pi-times shrink-0 mt-0.5" />{{ w }}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <div
-                  v-if="correction.task_feedbacks[tKey].corrected_text"
-                  class="px-4 py-4"
-                >
-                  <p
-                    class="text-[10px] font-bold text-primary-600 uppercase tracking-wide mb-2"
-                  >
-                    Proposition de correction
-                  </p>
-                  <p
-                    class="text-sm text-(--text-primary) leading-relaxed whitespace-pre-wrap bg-(--bg-ground) rounded-lg p-3"
-                  >
-                    {{ correction.task_feedbacks[tKey].corrected_text }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Erreurs -->
-        <div
-          v-if="correction.corrections?.length"
-          class="bg-(--bg-card) border border-(--border-color) rounded-2xl p-5"
-        >
-          <h3
-            class="font-bold text-(--text-primary) mb-4 flex items-center gap-2 text-sm"
-          >
-            <i class="pi pi-pencil text-primary-500" /> Erreurs identifiées
-          </h3>
-          <div class="flex flex-col gap-3">
-            <div
-              v-for="(c, i) in correction.corrections"
-              :key="i"
-              class="bg-red-50 border border-red-100 rounded-xl p-4"
-            >
-              <div class="flex items-center gap-2 flex-wrap mb-2">
-                <Tag
-                  v-if="c.task"
-                  :value="`Tâche ${c.task}`"
-                  severity="danger"
-                />
-                <span class="text-sm font-bold text-red-700 line-through">{{
-                  c.error
-                }}</span>
-                <i class="pi pi-arrow-right text-red-400 text-xs" />
-                <span class="text-sm font-bold text-green-700">{{
-                  c.correction
-                }}</span>
-              </div>
-              <p class="text-xs text-(--text-secondary) leading-relaxed">
-                {{ c.explanation }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Suggestions -->
-        <div
-          v-if="correction.suggestions?.length"
-          class="bg-(--bg-card) border border-(--border-color) rounded-2xl p-5"
-        >
-          <h3
-            class="font-bold text-(--text-primary) mb-4 flex items-center gap-2 text-sm"
-          >
-            <i class="pi pi-lightbulb text-primary-500" /> Conseils pour
-            progresser
-          </h3>
-          <div class="flex flex-col gap-2">
-            <div
-              v-for="(s, i) in correction.suggestions"
-              :key="i"
-              class="flex items-start gap-3 bg-(--bg-ground) rounded-xl p-3"
-            >
-              <div
-                class="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-white text-xs font-bold shrink-0"
-              >
-                {{ i + 1 }}
-              </div>
-              <p class="text-sm text-(--text-secondary) leading-relaxed">
-                {{ s }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="flex flex-col sm:flex-row gap-3 justify-center pb-8">
-          <Button
-            label="Continuer vers Expression Orale"
-            icon="pi pi-arrow-right"
-            icon-pos="right"
-            severity="success"
-            class="font-bold"
-            @click="emit('next-step')"
+          <AppButton
+            label="Acheter des crédits"
+            icon="pi pi-plus"
+            variant="accent"
+            size="small"
+            class="shrink-0"
+            @click="openBuyCredits()"
           />
         </div>
-      </template>
-    </main>
 
-    <!-- ── PANEL DROIT ── -->
-    <aside
-      class="hidden xl:flex flex-col w-52 bg-(--bg-card) border-l border-(--border-color) sticky top-0 h-screen overflow-y-auto shrink-0 p-4 gap-5"
-    >
-      <p
-        class="text-[10px] font-bold uppercase tracking-widest text-(--text-tertiary)"
-      >
-        Outils
-      </p>
-      <div class="flex flex-col gap-2">
-        <p class="text-xs font-semibold text-(--text-secondary)">
-          Caractères spéciaux
-        </p>
-        <div class="flex flex-wrap gap-1.5">
-          <button
-            v-for="ch in specialChars"
-            :key="ch"
-            class="w-8 h-8 text-sm flex items-center justify-center bg-(--bg-ground) border border-(--border-color) rounded-md text-(--text-primary) hover:bg-primary-50 hover:border-primary-300 hover:text-primary-700 transition-colors font-medium"
-            @click="insertChar(ch)"
-          >
-            {{ ch }}
-          </button>
-        </div>
-      </div>
-      <div class="flex flex-col gap-3">
-        <p class="text-xs font-semibold text-(--text-secondary)">Progression</p>
-        <div
-          v-for="(t, i) in tasksMeta"
-          :key="t.key"
-          class="flex flex-col gap-1"
-        >
-          <div class="flex justify-between items-center">
-            <span class="text-xs text-(--text-secondary)"
-              >Tâche {{ i + 1 }}</span
-            >
-            <span
-              class="text-[10px] font-mono font-semibold"
-              :class="wcClass(wc(answers[t.key]), t.min, t.max)"
-            >
-              {{ wc(answers[t.key]) }}/{{ t.max }}
-            </span>
-          </div>
-          <div
-            class="h-1.5 rounded-full bg-(--bg-ground) border border-(--border-color) overflow-hidden"
+        <!-- ── RÉDACTION ── -->
+        <template v-if="!correction">
+          <section
+            class="overflow-hidden rounded-card border border-line bg-card shadow-soft"
           >
             <div
-              class="h-full rounded-full transition-all duration-300"
-              :class="{
-                'bg-red-400': wc(answers[t.key]) < t.min,
-                'bg-green-500':
-                  wc(answers[t.key]) >= t.min && wc(answers[t.key]) <= t.max,
-                'bg-amber-400': wc(answers[t.key]) > t.max,
-              }"
-              :style="{
-                width: Math.min(100, (wc(answers[t.key]) / t.max) * 100) + '%',
-              }"
+              class="flex items-center gap-3 border-b border-line bg-card-2/50 px-5 py-3.5"
+            >
+              <span
+                class="grid size-9 shrink-0 place-items-center rounded-leaf brand-gradient text-sm font-bold text-white shadow-brand"
+              >
+                {{ activeTask + 1 }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-ink">
+                  {{ currentMeta.label }}
+                </p>
+                <p class="text-xs text-muted">
+                  {{ currentMeta.min }}–{{ currentMeta.max }} mots recommandés
+                </p>
+              </div>
+              <span
+                class="shrink-0 rounded-full bg-accent-100 px-2.5 py-1 text-xs font-bold text-accent-800 dark:bg-accent-500/15 dark:text-accent-300"
+              >
+                {{ currentMeta.typeLabel }}
+              </span>
+            </div>
+
+            <!-- Consigne -->
+            <div class="border-b border-line px-5 py-4">
+              <p
+                v-if="activeTask === 0"
+                class="text-sm leading-relaxed text-ink"
+              >
+                {{ tasks[0]?.instruction_text }}
+              </p>
+              <p
+                v-else-if="activeTask === 1"
+                class="text-sm leading-relaxed text-ink"
+              >
+                {{ tasks[1]?.instruction_text }}
+              </p>
+              <template v-else>
+                <h3 class="mb-3 font-heading text-base font-bold text-ink">
+                  {{ tasks[2]?.title }}
+                </h3>
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <div
+                    v-if="tasks[2]?.document_1"
+                    class="rounded-2xl border border-accent-200 bg-accent-50 p-3.5 dark:border-accent-500/25 dark:bg-accent-500/10"
+                  >
+                    <p
+                      class="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-accent-800 dark:text-accent-300"
+                    >
+                      Document 1
+                    </p>
+                    <p class="text-sm leading-relaxed text-ink">
+                      {{ tasks[2].document_1 }}
+                    </p>
+                  </div>
+                  <div
+                    v-if="tasks[2]?.document_2"
+                    class="rounded-2xl border border-primary/20 bg-primary/5 p-3.5"
+                  >
+                    <p
+                      class="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-primary"
+                    >
+                      Document 2
+                    </p>
+                    <p class="text-sm leading-relaxed text-ink">
+                      {{ tasks[2].document_2 }}
+                    </p>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <Textarea
+              v-model="answers[currentMeta.key]"
+              :rows="11"
+              fluid
+              :aria-label="`Votre réponse, ${currentMeta.label}`"
+              :placeholder="`Rédigez votre ${currentMeta.typeLabel.toLowerCase()} ici…`"
+              class="rounded-none border-x-0 border-b-0 text-[0.9375rem] leading-relaxed"
+            />
+
+            <div
+              class="flex items-center justify-between gap-3 border-t border-line bg-card-2/50 px-5 py-2.5"
+            >
+              <span
+                class="font-mono text-xs font-semibold tabular-nums"
+                :class="
+                  wcClass(
+                    wc(answers[currentMeta.key]),
+                    currentMeta.min,
+                    currentMeta.max,
+                  )
+                "
+              >
+                {{ wc(answers[currentMeta.key]) }} / {{ currentMeta.max }} mots
+              </span>
+              <span
+                v-if="wc(answers[currentMeta.key]) >= currentMeta.min"
+                class="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+              >
+                <i class="pi pi-check-circle" /> Minimum atteint
+              </span>
+            </div>
+          </section>
+
+          <!-- Navigation mobile -->
+          <div class="flex items-center justify-between gap-3 lg:hidden">
+            <AppButton
+              label="Précédent"
+              icon="pi pi-chevron-left"
+              variant="secondary"
+              :disabled="activeTask === 0"
+              @click="activeTask--"
+            />
+            <span class="font-heading text-sm font-bold tabular-nums text-muted"
+              >Tâche {{ activeTask + 1 }} / 3</span
+            >
+            <AppButton
+              v-if="activeTask < 2"
+              label="Suivant"
+              icon="pi pi-chevron-right"
+              icon-pos="right"
+              variant="secondary"
+              @click="activeTask++"
+            />
+            <AppButton
+              v-else-if="aiCredits > 0"
+              label="Soumettre"
+              icon="pi pi-bolt"
+              icon-pos="right"
+              variant="gradient"
+              :loading="submitting"
+              :disabled="!allAnswered"
+              @click="submitAll"
+            />
+            <AppButton
+              v-else
+              label="PDF"
+              icon="pi pi-download"
+              icon-pos="right"
+              variant="secondary"
+              :loading="generatingPdf"
+              :disabled="!allAnswered"
+              @click="downloadPdf"
             />
           </div>
-        </div>
-      </div>
-      <div
-        class="mt-auto flex gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
+        </template>
+
+        <!-- ── RÉSULTATS ── -->
+        <template v-else>
+          <EeCorrectionResult
+            :correction="correction"
+            :texts="[answers.task1, answers.task2, answers.task3]"
+            :subjects="[
+              tasks[0]?.instruction_text ?? '',
+              tasks[1]?.instruction_text ?? '',
+              tasks[2]?.title ?? '',
+            ]"
+            :documents="
+              [tasks[2]?.document_1, tasks[2]?.document_2].filter(
+                (d): d is string => !!d,
+              )
+            "
+          >
+            <template #actions>
+              <div class="flex justify-center pb-8">
+                <AppButton
+                  label="Continuer"
+                  icon="pi pi-arrow-right"
+                  icon-pos="right"
+                  variant="gradient"
+                  size="large"
+                  @click="emit('next-step')"
+                />
+              </div>
+            </template>
+          </EeCorrectionResult>
+        </template>
+      </main>
+
+      <!-- Outils (droite) -->
+      <aside
+        class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 flex-col gap-5 overflow-y-auto border-l border-line bg-card p-4 xl:flex"
       >
-        <i class="pi pi-info-circle text-amber-500 text-xs shrink-0 mt-0.5" />
-        <p class="text-[10px] text-amber-800 leading-snug">
-          Laisser une tâche vide entraîne automatiquement une note éliminatoire
-          de 0/20.
+        <p
+          class="text-[0.65rem] font-bold uppercase tracking-widest text-faint"
+        >
+          Outils
         </p>
-      </div>
-    </aside>
+
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-semibold text-muted">Caractères spéciaux</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              v-for="ch in specialChars"
+              :key="ch"
+              type="button"
+              :aria-label="`Insérer ${ch}`"
+              class="grid size-8 place-items-center rounded-lg border border-line bg-card-2 text-sm font-medium text-ink shadow-[inset_0_-2px_0_rgb(15_23_42/0.06)] transition-all hover:-translate-y-px hover:border-primary/40 hover:text-primary active:translate-y-px"
+              @click="insertChar(ch)"
+            >
+              {{ ch }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <p class="text-xs font-semibold text-muted">Progression</p>
+          <div
+            v-for="(t, i) in tasksMeta"
+            :key="t.key"
+            class="flex flex-col gap-1"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted">Tâche {{ i + 1 }}</span>
+              <span
+                class="font-mono text-[0.65rem] font-semibold tabular-nums"
+                :class="wcClass(wc(answers[t.key]), t.min, t.max)"
+              >
+                {{ wc(answers[t.key]) }}/{{ t.max }}
+              </span>
+            </div>
+            <div class="h-1.5 overflow-hidden rounded-full bg-line">
+              <div
+                class="h-full rounded-full transition-all duration-300"
+                :class="{
+                  'bg-red-400': wc(answers[t.key]) < t.min,
+                  'bg-emerald-500':
+                    wc(answers[t.key]) >= t.min && wc(answers[t.key]) <= t.max,
+                  'bg-amber-400': wc(answers[t.key]) > t.max,
+                }"
+                :style="{
+                  width:
+                    Math.min(100, (wc(answers[t.key]) / t.max) * 100) + '%',
+                }"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="mt-auto flex gap-2 rounded-2xl border border-accent-200 bg-accent-50 p-3 dark:border-accent-500/25 dark:bg-accent-500/10"
+        >
+          <i
+            class="pi pi-info-circle mt-0.5 shrink-0 text-xs text-accent-700 dark:text-accent-300"
+          />
+          <p class="text-[0.65rem] leading-snug text-ink">
+            Laisser une tâche vide entraîne automatiquement une note
+            éliminatoire de 0/20.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <BuyCreditsDialog />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { ExpressionTaskResponse } from "#shared/api/models/ExpressionTaskResponse";
+import type { AICorrectionResponse } from "#shared/api/models/AICorrectionResponse";
+import type { EECombinedCorrectionResponse } from "#shared/api/models/EECombinedCorrectionResponse";
 
 const props = defineProps<{
   tasks: ExpressionTaskResponse[]; // les 3 tâches written
@@ -552,12 +444,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{ "next-step": []; quit: [] }>();
 
-const { post } = useApi();
+const { post, get } = useApi();
 const toast = useToast();
+const { open: openBuyCredits } = useBuyCreditsDialog();
 
 const activeTask = ref(0);
 const submitting = ref(false);
 const generatingPdf = ref(false);
+
+// Identifiants des 3 expressions enregistrées : un nouvel essai ne les renvoie pas
+const savedIds = ref<string[]>([]);
+
 const specialChars = [
   "é",
   "è",
@@ -580,40 +477,7 @@ const specialChars = [
 
 const answers = reactive({ task1: "", task2: "", task3: "" });
 
-const correction = ref<{
-  global_assessment: {
-    overall_score: number;
-    cecrl_level: string;
-    appreciation: string;
-  };
-  criteria_scores: {
-    structure_score: number;
-    structure_feedback: string;
-    cohesion_score: number;
-    cohesion_feedback: string;
-    vocabulary_score: number;
-    vocabulary_feedback: string;
-    grammar_score: number;
-    grammar_feedback: string;
-    task_score: number;
-    task_feedback: string;
-  };
-  task_feedbacks: Record<
-    string,
-    {
-      corrected_text: string;
-      main_strengths: string[];
-      main_weaknesses: string[];
-    }
-  >;
-  corrections: Array<{
-    error: string;
-    correction: string;
-    explanation: string;
-    task?: string;
-  }>;
-  suggestions: string[];
-} | null>(null);
+const correction = ref<EECombinedCorrectionResponse | null>(null);
 
 type TaskMeta = {
   key: "task1" | "task2" | "task3";
@@ -624,11 +488,10 @@ type TaskMeta = {
   max: number;
 };
 
-// Construit tasksMeta depuis les ExpressionTaskResponse
 const tasksMeta = computed<TaskMeta[]>(() =>
   props.tasks.slice(0, 3).map((t, i) => ({
     key: `task${i + 1}` as "task1" | "task2" | "task3",
-    label: t.title ?? `Tâche ${i + 1}`,
+    label: `Tâche ${i + 1} - ${(["Message", "Narration", "Argumentation"] as const)[i] ?? "Tâche"}`,
     shortLabel:
       (["Message", "Narration", "Argumentation"] as const)[i] ?? "Tâche",
     typeLabel:
@@ -643,7 +506,7 @@ const currentMeta = computed<TaskMeta>(
   () =>
     tasksMeta.value[activeTask.value] ?? {
       key: "task1",
-      label: "Tâche 1",
+      label: "Tâche 1 - Message",
       shortLabel: "Message",
       typeLabel: "Message court",
       min: 0,
@@ -687,6 +550,37 @@ const criteriaItems = computed(() => {
   ];
 });
 
+// ── Chrono (60 minutes, comme à l'examen) ──
+const timeLeft = ref(60 * 60);
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+
+const formattedTime = computed(() => {
+  const m = Math.floor(timeLeft.value / 60);
+  const s = timeLeft.value % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+});
+
+onMounted(() => {
+  timerInterval = setInterval(() => {
+    if (timeLeft.value <= 0) {
+      if (timerInterval) clearInterval(timerInterval);
+      toast.add({
+        severity: "warn",
+        summary: "Temps écoulé !",
+        detail: "Soumettez vos 3 tâches.",
+        life: 6000,
+      });
+      return;
+    }
+    timeLeft.value--;
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval);
+});
+
+// ── Utilitaires ──
 function wc(text: string) {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
@@ -694,7 +588,7 @@ function wc(text: string) {
 function wcClass(count: number, min: number, max: number) {
   if (count < min) return "text-red-500";
   if (count > max) return "text-amber-500";
-  return "text-green-600";
+  return "text-emerald-600 dark:text-emerald-400";
 }
 
 function isTaskDone(i: number) {
@@ -707,59 +601,101 @@ function insertChar(ch: string) {
   if (key) answers[key] += ch;
 }
 
-// ── Soumettre toutes les tâches + correction IA ──
+// ── Soumettre les 3 tâches puis lancer la correction IA de la série ──
 async function submitAll() {
-  if (!props.tasks[0] || !props.tasks[1] || !props.tasks[2]) return;
+  const [t0, t1, t2] = props.tasks;
+  if (!t0 || !t1 || !t2) return;
   submitting.value = true;
   try {
-    // 1. Sauvegarder les 3 tâches
-    await Promise.all([
-      post(`/v1/written-expressions/attempts/${props.attemptId}`, {
-        task_id: props.tasks[0].id,
-        text_content: answers.task1,
-      }),
-      post(`/v1/written-expressions/attempts/${props.attemptId}`, {
-        task_id: props.tasks[1].id,
-        text_content: answers.task2,
-      }),
-      post(`/v1/written-expressions/attempts/${props.attemptId}`, {
-        task_id: props.tasks[2].id,
-        text_content: answers.task3,
-      }),
-    ]);
+    // 1. Enregistrer les 3 textes (une seule fois, même si l'élève réessaie)
+    if (savedIds.value.length !== 3) {
+      const saved = await Promise.all(
+        [
+          { task: t0, text: answers.task1 },
+          { task: t1, text: answers.task2 },
+          { task: t2, text: answers.task3 },
+        ].map(({ task, text }) =>
+          post<any>(`/v1/written-expressions/attempts/${props.attemptId}`, {
+            task_id: task.id,
+            text_content: text,
+          }),
+        ),
+      );
+      savedIds.value = saved.map((r) => r.data?.id ?? r.id);
+    }
 
-    // 2. Correction IA combinée
-    const t0 = props.tasks[0];
-    const t1 = props.tasks[1];
-    const t2 = props.tasks[2];
-    const res = await post<any>("/v1/written-expressions/ai-correct-combined", {
-      task1_content: answers.task1,
-      task1_instruction: t0.instruction_text,
-      task1_word_min: t0.word_count_min,
-      task1_word_max: t0.word_count_max,
-      task2_content: answers.task2,
-      task2_instruction: t1.instruction_text,
-      task2_word_min: t1.word_count_min,
-      task2_word_max: t1.word_count_max,
-      task3_content: answers.task3,
-      task3_instruction:
-        t2.title +
-        (t2.document_1 ? `\n\nDocument 1:\n${t2.document_1}` : "") +
-        (t2.document_2 ? `\n\nDocument 2:\n${t2.document_2}` : ""),
-      task3_word_min: t2.word_count_min,
-      task3_word_max: t2.word_count_max,
-    });
-    correction.value = res.data ?? res;
+    // 2. Correction combinée des 3 tâches (1 crédit, débité seulement si elle réussit)
+    try {
+      await post(`/v1/written-expressions/${savedIds.value[0]}/ai-correction`);
+    } catch (err: any) {
+      // Correction déjà faite (la réponse précédente s'était perdue) : on la récupère
+      const msg = String(err?.data?.message ?? err?.data?.detail ?? "");
+      if (!msg.includes("déjà une correction")) throw err;
+    }
+
+    // 3. Lire les 3 corrections (une par tâche, avec son texte corrigé)
+    const corrections = await Promise.all(
+      savedIds.value.map((id) =>
+        get<{ data: AICorrectionResponse | null }>(
+          `/v1/written-expressions/${id}/ai-correction`,
+        ).then((r) => r.data ?? null),
+      ),
+    );
+    correction.value = toDisplay(corrections);
+    if (timerInterval) clearInterval(timerInterval);
   } catch (err: any) {
     toast.add({
       severity: "error",
-      summary: "Erreur",
-      detail: err?.data?.message ?? "Correction impossible",
-      life: 4000,
+      summary: "Correction impossible",
+      detail:
+        (err?.data?.message ??
+          err?.data?.detail ??
+          "Une erreur est survenue.") +
+        " Vos textes sont enregistrés : vous pouvez réessayer.",
+      life: 6000,
     });
   } finally {
     submitting.value = false;
   }
+}
+
+// Les 3 corrections partagent la note et les critères ; seul le texte corrigé change
+function toDisplay(
+  list: (AICorrectionResponse | null)[],
+): EECombinedCorrectionResponse | null {
+  const ref0 = list.find((c) => c !== null);
+  if (!ref0) return null;
+  const feedback = (c: AICorrectionResponse | null) => ({
+    corrected_text: c?.corrected_text ?? "",
+    main_strengths: [],
+    main_weaknesses: [],
+  });
+  return {
+    global_assessment: {
+      overall_score: ref0.overall_score ?? 0,
+      cecrl_level: ref0.cecrl_level ?? "-",
+      appreciation: ref0.appreciation ?? "",
+    },
+    criteria_scores: {
+      structure_score: ref0.structure_score ?? 0,
+      structure_feedback: ref0.structure_feedback ?? "",
+      cohesion_score: ref0.cohesion_score ?? 0,
+      cohesion_feedback: ref0.cohesion_feedback ?? "",
+      vocabulary_score: ref0.vocabulary_score ?? 0,
+      vocabulary_feedback: ref0.vocabulary_feedback ?? "",
+      grammar_score: ref0.grammar_score ?? 0,
+      grammar_feedback: ref0.grammar_feedback ?? "",
+      task_score: ref0.task_score ?? 0,
+      task_feedback: ref0.task_feedback ?? "",
+    },
+    task_feedbacks: {
+      task1: feedback(list[0] ?? null),
+      task2: feedback(list[1] ?? null),
+      task3: feedback(list[2] ?? null),
+    },
+    corrections: (ref0.corrections_json as any)?.corrections ?? [],
+    suggestions: (ref0.suggestions_json as any)?.suggestions ?? [],
+  };
 }
 
 // ── Télécharger PDF ──
@@ -779,19 +715,19 @@ async function downloadPdf() {
         .answer { border: 1px solid #ddd; padding: 14px; border-radius: 6px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; min-height: 80px; }
         .meta { font-size: 11px; color: #888; margin-bottom: 16px; }
       </style></head><body>
-        <h1>Expression Écrite — Devoir</h1>
-        <div class="meta">Attempt : ${props.attemptId} · ${new Date().toLocaleDateString("fr-FR")}</div>
+        <h1>Expression Écrite - Devoir</h1>
+        <div class="meta">${new Date().toLocaleDateString("fr-FR")}</div>
 
-        <h2>Tâche 1 — ${t0?.title ?? "Message"}</h2>
+        <h2>Tâche 1 - Message</h2>
         <div class="instruction">${t0?.instruction_text ?? ""}</div>
         <div class="answer">${answers.task1 || "(non rédigé)"}</div>
 
-        <h2>Tâche 2 — ${t1?.title ?? "Narration"}</h2>
+        <h2>Tâche 2 - Narration</h2>
         <div class="instruction">${t1?.instruction_text ?? ""}</div>
         <div class="answer">${answers.task2 || "(non rédigé)"}</div>
 
-        <h2>Tâche 3 — ${t2?.title ?? "Argumentation"}</h2>
-        <div class="instruction">${t2?.instruction_text ?? ""}</div>
+        <h2>Tâche 3 - Argumentation</h2>
+        <div class="instruction">${t2?.title ?? ""}</div>
         ${t2?.document_1 ? `<div class="instruction"><strong>Document 1 :</strong> ${t2.document_1}</div>` : ""}
         ${t2?.document_2 ? `<div class="instruction"><strong>Document 2 :</strong> ${t2.document_2}</div>` : ""}
         <div class="answer">${answers.task3 || "(non rédigé)"}</div>

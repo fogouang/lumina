@@ -83,7 +83,31 @@ class WrittenExpressionService:
         
         # Calculer le nombre de mots
         word_count = len(data.text_content.split())
-        
+
+        # Tâche déjà soumise dans cette tentative (nouvel essai après une erreur) :
+        # on met à jour le texte au lieu de créer un doublon
+        from sqlalchemy import select
+
+        existing_result = await self.db.execute(
+            select(WrittenExpression)
+            .where(
+                WrittenExpression.attempt_id == attempt_id,
+                WrittenExpression.task_id == data.task_id,
+            )
+            .order_by(WrittenExpression.submitted_at.desc())
+        )
+        existing = existing_result.scalars().first()
+
+        if existing:
+            if existing.correction_status != CorrectionStatus.PENDING:
+                raise BadRequestException(detail="Cette tâche a déjà été corrigée")
+            return await self.repo.update(
+                existing.id,
+                text_content=data.text_content,
+                word_count=word_count,
+                submitted_at=datetime.now(timezone.utc),
+            )
+
         # Créer l'expression
         expression = await self.repo.create(
             attempt_id=attempt_id,
@@ -93,7 +117,7 @@ class WrittenExpressionService:
             submitted_at=datetime.now(timezone.utc),
             correction_status=CorrectionStatus.PENDING
         )
-        
+
         return expression
     
     async def get_my_expressions(
@@ -178,14 +202,22 @@ class WrittenExpressionService:
         ).options(selectinload(WrittenExpression.task))
         
         result = await self.db.execute(stmt)
-        expressions = list(result.scalars().all())
-        
+        all_expressions = list(result.scalars().all())
+
+        # Anciennes tentatives : une tâche a pu être soumise plusieurs fois
+        # (nouvel essai après une erreur). On garde la dernière soumission de chaque tâche.
+        latest_by_task: dict = {}
+        for expr in all_expressions:
+            current = latest_by_task.get(expr.task_id)
+            if current is None or expr.submitted_at > current.submitted_at:
+                latest_by_task[expr.task_id] = expr
+        expressions = list(latest_by_task.values())
+
         if len(expressions) != 3:
             raise BadRequestException(
                 detail=f"Les 3 tâches doivent être soumises. Vous avez soumis {len(expressions)} tâche(s)."
             )
-        
-        # Maintenant on peut trier sans problème
+
         expressions = sorted(expressions, key=lambda e: e.task.task_number)
         
         # Vérifier qu'aucune n'a déjà de correction IA
@@ -209,13 +241,25 @@ class WrittenExpressionService:
         # Générer le prompt combiné
         from app.modules.corrections.prompts import get_combined_correction_prompt
         
+        # Tâche 3 : l'IA doit connaître le sujet et les deux documents pour juger l'argumentation
+        task3 = expressions[2].task
+        task3_instruction = "\n\n".join(
+            part for part in (
+                task3.title,
+                task3.instruction_text,
+                f"Document 1 :\n{task3.document_1}" if task3.document_1 else None,
+                f"Document 2 :\n{task3.document_2}" if task3.document_2 else None,
+            )
+            if part
+        )
+
         prompt = get_combined_correction_prompt(
             task1_text=expressions[0].text_content,
             task1_instruction=expressions[0].task.instruction_text,
             task2_text=expressions[1].text_content,
             task2_instruction=expressions[1].task.instruction_text,
             task3_text=expressions[2].text_content,
-            task3_instruction=expressions[2].task.instruction_text,
+            task3_instruction=task3_instruction,
         )
         
         # ✅ Appeler l'IA (peut échouer)

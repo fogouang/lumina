@@ -184,3 +184,78 @@ class SimulatorCorrectionRequest(BaseSchema):
     instruction: str
     word_min: int
     word_max: int
+    
+
+# ── Correction combinée des 3 tâches (réponse de l'IA) ──────────
+
+from pydantic import Field
+
+from app.shared.schemas.base import BaseSchema
+
+
+class EEGlobalAssessment(BaseSchema):
+    overall_score: float
+    cecrl_level: str
+    appreciation: str = ""
+
+
+class EECriteriaScores(BaseSchema):
+    structure_score: float
+    structure_feedback: str = ""
+    cohesion_score: float
+    cohesion_feedback: str = ""
+    vocabulary_score: float
+    vocabulary_feedback: str = ""
+    grammar_score: float
+    grammar_feedback: str = ""
+    task_score: float
+    task_feedback: str = ""
+
+
+class EEConsigneElement(BaseSchema):
+    element: str
+    present: bool
+    comment: str | None = None
+
+
+class EETextNote(BaseSchema):
+    """Passage exact d'un texte + explication (point fort ou note de la copie modèle)."""
+    excerpt: str
+    explanation: str = ""
+
+
+class EEModelAnswer(BaseSchema):
+    text: str = ""
+    notes: list[EETextNote] = Field(default_factory=list)
+
+
+class EENextLevel(BaseSchema):
+    target: str | None = None
+    actions: list[str] = Field(default_factory=list)
+
+
+class EETaskFeedback(BaseSchema):
+    corrected_text: str = ""
+    main_strengths: list[str] = Field(default_factory=list)
+    main_weaknesses: list[str] = Field(default_factory=list)
+    consigne_elements: list[EEConsigneElement] = Field(default_factory=list)
+    highlights: list[EETextNote] = Field(default_factory=list)
+    model_answer: EEModelAnswer | None = None
+    next_level: EENextLevel | None = None
+    opinion_start: str | None = None  # tâche 3 : début de la partie opinion
+
+
+class EECorrectionItem(BaseSchema):
+    error: str  # passage exact du texte du candidat
+    correction: str
+    explanation: str = ""
+    category: str | None = None
+    task: str | int | None = None  # l'IA renvoie parfois 1 au lieu de "1"
+
+
+class EECombinedCorrectionResponse(BaseSchema):
+    global_assessment: EEGlobalAssessment
+    criteria_scores: EECriteriaScores
+    task_feedbacks: dict[str, EETaskFeedback] = Field(default_factory=dict)
+    corrections: list[EECorrectionItem] = Field(default_factory=list)
+    suggestions: list[str] = Field(default_factory=list)

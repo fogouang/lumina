@@ -2,6 +2,7 @@
 Provider Claude (Anthropic) pour correction IA.
 """
 import json
+import logging
 from typing import Any
 
 import anthropic
@@ -11,7 +12,11 @@ from app.modules.corrections.ai_providers.base import AIProvider
 from app.modules.corrections.prompts import get_correction_prompt
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
+# Tarif Claude Sonnet 4.6 (USD par million de jetons)
+PRICE_INPUT_PER_M = 3.00
+PRICE_OUTPUT_PER_M = 15.00
 
 class ClaudeProvider(AIProvider):
     """Provider Claude (Anthropic) - Premium."""
@@ -26,6 +31,9 @@ class ClaudeProvider(AIProvider):
         # ce qui produisait un JSON invalide ("Unterminated string ...").
         # À ajuster encore si le contenu corrigé est particulièrement long.
         self.max_tokens = 8192
+        # Correction combinée des 3 tâches : copies modèles annotées, points forts,
+        # éléments de la consigne… la réponse est bien plus longue.
+        self.max_tokens_combined = 16000
 
     async def correct_text(
         self,
@@ -98,10 +106,28 @@ class ClaudeProvider(AIProvider):
         try:
             response = await self.client.messages.create(
                 model=self.model_id,
-                max_tokens=self.max_tokens,
+                max_tokens=self.max_tokens_combined,
                 messages=[{"role": "user", "content": prompt}],
             )
+
+            # Coût réel de la correction
+            usage = response.usage
+            cost_usd = (
+                usage.input_tokens * PRICE_INPUT_PER_M
+                + usage.output_tokens * PRICE_OUTPUT_PER_M
+            ) / 1_000_000
+            logger.info(
+                "Correction EE combinée | entrée=%s jetons | sortie=%s jetons | coût=%.4f $",
+                usage.input_tokens, usage.output_tokens, cost_usd,
+            )
+
+            if response.stop_reason == "max_tokens":
+                raise Exception(
+                    "Réponse IA coupée par la limite de longueur. Réessayez dans un instant."
+                )
+
             return self._parse_response(response.content[0].text)
+
         except Exception as e:
             error_msg = str(e)
             if "429" in error_msg or "rate_limit" in error_msg.lower():

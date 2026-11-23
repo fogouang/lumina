@@ -14,6 +14,7 @@ import type { SimulatorCombinedRequest } from '../models/SimulatorCombinedReques
 import type { SimulatorCorrectionRequest } from '../models/SimulatorCorrectionRequest';
 import type { SuccessResponse_dict_ } from '../models/SuccessResponse_dict_';
 import type { SuccessResponse_EECombinationResponse_ } from '../models/SuccessResponse_EECombinationResponse_';
+import type { SuccessResponse_EECombinedCorrectionResponse_ } from '../models/SuccessResponse_EECombinedCorrectionResponse_';
 import type { SuccessResponse_EOTask2Response_ } from '../models/SuccessResponse_EOTask2Response_';
 import type { SuccessResponse_EOTask3Response_ } from '../models/SuccessResponse_EOTask3Response_';
 import type { SuccessResponse_list_EECombinationResponse__ } from '../models/SuccessResponse_list_EECombinationResponse__';
@@ -496,13 +497,13 @@ export class PublicExpressionService {
      * Ai Correct Combined
      * @param requestBody
      * @param accessToken
-     * @returns SuccessResponse_dict_ Successful Response
+     * @returns SuccessResponse_EECombinedCorrectionResponse_ Successful Response
      * @throws ApiError
      */
     public static aiCorrectCombinedApiV1PublicExpressionsAiCorrectCombinedPost(
         requestBody: SimulatorCombinedRequest,
         accessToken?: (string | null),
-    ): CancelablePromise<SuccessResponse_dict_> {
+    ): CancelablePromise<SuccessResponse_EECombinedCorrectionResponse_> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/public-expressions/ai-correct-combined',

@@ -21,8 +21,10 @@ from app.modules.public_expression.schemas import (
     EOTask3Create,
     EOTask3Update,
     EOTask3Response,
+    SimulatorCorrectionRequest,
     SimulatorCombinedRequest,
-    SimulatorCorrectionRequest
+    SimulatorCorrectionRequest,
+    EECombinedCorrectionResponse,
 )
 from app.modules.public_expression.service import (
     MonthlySessionService,
@@ -416,7 +418,7 @@ async def delete_eo_task3(
     
 
 
-@router.post("/ai-correct-combined", response_model=SuccessResponse[dict])
+@router.post("/ai-correct-combined", response_model=SuccessResponse[EECombinedCorrectionResponse])
 async def ai_correct_combined(
     data: SimulatorCombinedRequest,
     db: DbSession,
@@ -516,7 +518,10 @@ async def ai_correct_combined(
     db.add(attempt)
     await db.commit()
 
-    return SuccessResponse(data=result, message="Correction combinée effectuée")
+    return SuccessResponse(
+        data=EECombinedCorrectionResponse.model_validate(result),
+        message="Correction combinée effectuée",
+    )
 
 
 @router.post(

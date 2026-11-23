@@ -331,6 +331,7 @@
         >
           <!-- Sidebar gauche -->
           <aside
+            v-if="!combinedCorrection"
             class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-card lg:flex"
           >
             <p
@@ -402,7 +403,10 @@
           </aside>
 
           <!-- Zone centrale -->
-          <main class="flex min-w-0 flex-1 flex-col gap-4 px-4 py-5 lg:px-6">
+          <main
+            class="flex min-w-0 flex-1 flex-col gap-4 px-4 py-5 lg:px-6"
+            :class="combinedCorrection ? 'mx-auto w-full max-w-6xl' : ''"
+          >
             <!-- Plus de crédits -->
             <div
               v-if="sub.aiCreditsRemaining === 0 && !combinedCorrection"
@@ -578,293 +582,42 @@
 
             <!-- ── Résultats ─────────────────────────────────── -->
             <template v-else>
-              <!-- Score -->
-              <div
-                class="featured-panel relative overflow-hidden rounded-card p-8 text-center text-white shadow-brand"
+              <EeCorrectionResult
+                :correction="combinedCorrection"
+                :texts="[answers.task1, answers.task2, answers.task3]"
+                :subjects="[
+                  combo.task1_instruction,
+                  combo.task2_instruction,
+                  combo.task3_title,
+                ]"
+                :documents="[combo.task3_document_1, combo.task3_document_2]"
               >
-                <div class="relative z-10 flex flex-col items-center gap-2">
-                  <span
-                    class="mb-1 grid size-14 place-items-center rounded-full bg-white/15 backdrop-blur"
-                  >
-                    <i class="pi pi-check-circle text-2xl" />
-                  </span>
-                  <p
-                    class="font-heading text-6xl font-extrabold leading-none tabular-nums"
-                  >
-                    {{ combinedCorrection.global_assessment.overall_score
-                    }}<span class="text-2xl opacity-60">/20</span>
-                  </p>
-                  <span
-                    class="mt-1 rounded-full bg-accent-400 px-3 py-1 font-heading text-sm font-extrabold text-primary-950"
-                  >
-                    Niveau
-                    {{ combinedCorrection.global_assessment.cecrl_level }}
-                  </span>
-                  <p
-                    class="mt-1 max-w-md text-sm leading-relaxed text-white/80"
-                  >
-                    {{ combinedCorrection.global_assessment.appreciation }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Scores par critère -->
-              <section
-                class="rounded-card border border-line bg-card p-5 shadow-soft"
-              >
-                <h3
-                  class="mb-4 flex items-center gap-2 border-b border-line pb-3.5 font-heading text-sm font-bold text-ink"
-                >
-                  <i class="pi pi-chart-bar text-primary" /> Scores par critère
-                </h3>
-                <div
-                  class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                >
+                <template #actions>
                   <div
-                    v-for="item in criteriaItems"
-                    :key="item.label"
-                    class="rounded-2xl border border-line bg-card-2/50 p-4"
+                    class="flex flex-col justify-center gap-3 pb-8 sm:flex-row"
                   >
-                    <div class="mb-1 flex items-baseline justify-between gap-2">
-                      <p class="text-xs font-semibold text-muted">
-                        {{ item.label }}
-                      </p>
-                      <p
-                        class="font-heading text-xl font-extrabold tabular-nums text-primary"
-                      >
-                        {{ item.score
-                        }}<span class="text-sm font-semibold text-faint"
-                          >/{{ item.max }}</span
-                        >
-                      </p>
-                    </div>
-                    <div
-                      class="mb-2 h-1.5 overflow-hidden rounded-full bg-line"
+                    <AppButton
+                      label="Refaire une simulation"
+                      icon="pi pi-refresh"
+                      variant="gradient"
+                      @click="resetSimulation"
+                    />
+                    <NuxtLink
+                      :to="backLink"
+                      class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:text-primary"
                     >
-                      <div
-                        class="h-full rounded-full bg-linear-to-r from-primary-400 to-primary-700"
-                        :style="{
-                          width: `${Math.min(100, (item.score / item.max) * 100)}%`,
-                        }"
-                      />
-                    </div>
-                    <p class="text-xs leading-relaxed text-ink">
-                      {{ item.feedback }}
-                    </p>
+                      <i class="pi pi-arrow-left text-xs" />
+                      Autres sujets
+                    </NuxtLink>
                   </div>
-                </div>
-              </section>
-
-              <!-- Versions corrigées -->
-              <section
-                v-if="combinedCorrection.task_feedbacks"
-                class="rounded-card border border-line bg-card p-5 shadow-soft"
-              >
-                <h3
-                  class="mb-4 flex items-center gap-2 border-b border-line pb-3.5 font-heading text-sm font-bold text-ink"
-                >
-                  <i class="pi pi-file-edit text-primary" /> Versions corrigées
-                  par tâche
-                </h3>
-                <div class="flex flex-col gap-4">
-                  <template
-                    v-for="(taskKey, idx) in ['task1', 'task2', 'task3']"
-                    :key="taskKey"
-                  >
-                    <div
-                      v-if="combinedCorrection.task_feedbacks[taskKey]"
-                      class="overflow-hidden rounded-2xl border border-line"
-                    >
-                      <div
-                        class="flex items-center gap-2.5 border-b border-line bg-card-2/50 px-4 py-3"
-                      >
-                        <span
-                          class="grid size-7 shrink-0 place-items-center rounded-full brand-gradient text-xs font-bold text-white"
-                        >
-                          {{ idx + 1 }}
-                        </span>
-                        <span class="text-sm font-semibold text-ink">
-                          {{
-                            [
-                              "Tâche 1 - Message",
-                              "Tâche 2 - Narration",
-                              "Tâche 3 - Argumentation",
-                            ][idx]
-                          }}
-                        </span>
-                      </div>
-
-                      <div
-                        class="grid grid-cols-1 gap-3 border-b border-line px-4 py-3 md:grid-cols-2"
-                      >
-                        <div
-                          v-if="
-                            combinedCorrection.task_feedbacks[taskKey]
-                              .main_strengths?.length
-                          "
-                        >
-                          <p
-                            class="mb-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400"
-                          >
-                            Points forts
-                          </p>
-                          <ul class="flex flex-col gap-1">
-                            <li
-                              v-for="s in combinedCorrection.task_feedbacks[
-                                taskKey
-                              ].main_strengths"
-                              :key="s"
-                              class="flex items-start gap-1.5 text-xs text-emerald-700 dark:text-emerald-300"
-                            >
-                              <i
-                                class="pi pi-check mt-0.5 shrink-0 text-[0.65rem]"
-                              />{{ s }}
-                            </li>
-                          </ul>
-                        </div>
-                        <div
-                          v-if="
-                            combinedCorrection.task_feedbacks[taskKey]
-                              .main_weaknesses?.length
-                          "
-                        >
-                          <p
-                            class="mb-1.5 text-xs font-bold text-red-700 dark:text-red-400"
-                          >
-                            Points à améliorer
-                          </p>
-                          <ul class="flex flex-col gap-1">
-                            <li
-                              v-for="w in combinedCorrection.task_feedbacks[
-                                taskKey
-                              ].main_weaknesses"
-                              :key="w"
-                              class="flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300"
-                            >
-                              <i
-                                class="pi pi-times mt-0.5 shrink-0 text-[0.65rem]"
-                              />{{ w }}
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-
-                      <div
-                        v-if="
-                          combinedCorrection.task_feedbacks[taskKey]
-                            .corrected_text
-                        "
-                        class="px-4 py-4"
-                      >
-                        <p
-                          class="mb-2 text-[0.65rem] font-bold uppercase tracking-wider text-primary"
-                        >
-                          Proposition de correction
-                        </p>
-                        <p
-                          class="whitespace-pre-wrap rounded-xl bg-card-2 p-3.5 text-sm leading-relaxed text-ink"
-                        >
-                          {{
-                            combinedCorrection.task_feedbacks[taskKey]
-                              .corrected_text
-                          }}
-                        </p>
-                      </div>
-                    </div>
-                  </template>
-                </div>
-              </section>
-
-              <!-- Erreurs -->
-              <section
-                v-if="combinedCorrection.corrections?.length"
-                class="rounded-card border border-line bg-card p-5 shadow-soft"
-              >
-                <h3
-                  class="mb-4 flex items-center gap-2 border-b border-line pb-3.5 font-heading text-sm font-bold text-ink"
-                >
-                  <i class="pi pi-pencil text-primary" /> Erreurs identifiées
-                </h3>
-                <div class="flex flex-col gap-3">
-                  <div
-                    v-for="(c, i) in combinedCorrection.corrections"
-                    :key="i"
-                    class="rounded-2xl border border-red-200 bg-red-50/60 p-4 dark:border-red-500/20 dark:bg-red-500/5"
-                  >
-                    <div class="mb-2 flex flex-wrap items-center gap-2">
-                      <span
-                        v-if="c.task"
-                        class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300"
-                      >
-                        Tâche {{ c.task }}
-                      </span>
-                      <span
-                        class="text-sm font-bold text-red-700 line-through dark:text-red-400"
-                        >{{ c.error }}</span
-                      >
-                      <i class="pi pi-arrow-right text-xs text-faint" />
-                      <span
-                        class="text-sm font-bold text-emerald-700 dark:text-emerald-400"
-                        >{{ c.correction }}</span
-                      >
-                    </div>
-                    <p class="text-xs leading-relaxed text-muted">
-                      {{ c.explanation }}
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Conseils -->
-              <section
-                v-if="combinedCorrection.suggestions?.length"
-                class="rounded-card border border-line bg-card p-5 shadow-soft"
-              >
-                <h3
-                  class="mb-4 flex items-center gap-2 border-b border-line pb-3.5 font-heading text-sm font-bold text-ink"
-                >
-                  <i
-                    class="pi pi-lightbulb text-accent-600 dark:text-accent-400"
-                  />
-                  Conseils pour progresser
-                </h3>
-                <ol class="flex flex-col gap-2">
-                  <li
-                    v-for="(s, i) in combinedCorrection.suggestions"
-                    :key="i"
-                    class="flex items-start gap-3 rounded-2xl bg-card-2/60 p-3"
-                  >
-                    <span
-                      class="grid size-6 shrink-0 place-items-center rounded-full brand-gradient text-xs font-bold text-white"
-                    >
-                      {{ i + 1 }}
-                    </span>
-                    <p class="text-sm leading-relaxed text-ink">{{ s }}</p>
-                  </li>
-                </ol>
-              </section>
-
-              <!-- Actions -->
-              <div class="flex flex-col justify-center gap-3 pb-8 sm:flex-row">
-                <AppButton
-                  label="Refaire une simulation"
-                  icon="pi pi-refresh"
-                  variant="gradient"
-                  @click="resetSimulation"
-                />
-                <NuxtLink
-                  :to="backLink"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:text-primary"
-                >
-                  <i class="pi pi-arrow-left text-xs" />
-                  Autres sujets
-                </NuxtLink>
-              </div>
+                </template>
+              </EeCorrectionResult>
             </template>
           </main>
 
           <!-- Panneau droit -->
           <aside
+            v-if="!combinedCorrection"
             class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 flex-col gap-5 overflow-y-auto border-l border-line bg-card p-4 xl:flex"
           >
             <p
@@ -978,7 +731,8 @@ import type { MonthlySessionResponse } from "#shared/api/models/MonthlySessionRe
 import type { EECombinationResponse } from "#shared/api/models/EECombinationResponse";
 import type { SuccessResponse_list_MonthlySessionResponse__ } from "#shared/api/models/SuccessResponse_list_MonthlySessionResponse__";
 import type { SuccessResponse_EECombinationResponse_ } from "#shared/api/models/SuccessResponse_EECombinationResponse_";
-
+import type { EECombinedCorrectionResponse } from "#shared/api/models/EECombinedCorrectionResponse";
+import type { SuccessResponse_EECombinedCorrectionResponse_ } from "#shared/api/models/SuccessResponse_EECombinedCorrectionResponse_";
 definePageMeta({ layout: "account", middleware: "auth" });
 
 const route = useRoute();
@@ -1022,40 +776,7 @@ const specialChars = [
   "«",
 ];
 
-const combinedCorrection = ref<{
-  global_assessment: {
-    overall_score: number;
-    cecrl_level: string;
-    appreciation: string;
-  };
-  criteria_scores: {
-    structure_score: number;
-    structure_feedback: string;
-    cohesion_score: number;
-    cohesion_feedback: string;
-    vocabulary_score: number;
-    vocabulary_feedback: string;
-    grammar_score: number;
-    grammar_feedback: string;
-    task_score: number;
-    task_feedback: string;
-  };
-  task_feedbacks: Record<
-    string,
-    {
-      corrected_text: string;
-      main_strengths: string[];
-      main_weaknesses: string[];
-    }
-  >;
-  corrections: Array<{
-    error: string;
-    correction: string;
-    explanation: string;
-    task?: string;
-  }>;
-  suggestions: string[];
-} | null>(null);
+const combinedCorrection = ref<EECombinedCorrectionResponse | null>(null);
 
 const tasks = computed(() =>
   combo.value
@@ -1196,21 +917,24 @@ async function submitAll() {
   if (!combo.value) return;
   submitting.value = true;
   try {
-    const res = await post<any>("/v1/public-expressions/ai-correct-combined", {
-      task1_content: answers.task1,
-      task1_instruction: combo.value.task1_instruction,
-      task1_word_min: combo.value.task1_word_min,
-      task1_word_max: combo.value.task1_word_max,
-      task2_content: answers.task2,
-      task2_instruction: combo.value.task2_instruction,
-      task2_word_min: combo.value.task2_word_min,
-      task2_word_max: combo.value.task2_word_max,
-      task3_content: answers.task3,
-      task3_instruction: `${combo.value.task3_title}\n\nDocument 1:\n${combo.value.task3_document_1}\n\nDocument 2:\n${combo.value.task3_document_2}`,
-      task3_word_min: combo.value.task3_word_min,
-      task3_word_max: combo.value.task3_word_max,
-    });
-    combinedCorrection.value = res.data ?? res;
+    const res = await post<SuccessResponse_EECombinedCorrectionResponse_>(
+      "/v1/public-expressions/ai-correct-combined",
+      {
+        task1_content: answers.task1,
+        task1_instruction: combo.value.task1_instruction,
+        task1_word_min: combo.value.task1_word_min,
+        task1_word_max: combo.value.task1_word_max,
+        task2_content: answers.task2,
+        task2_instruction: combo.value.task2_instruction,
+        task2_word_min: combo.value.task2_word_min,
+        task2_word_max: combo.value.task2_word_max,
+        task3_content: answers.task3,
+        task3_instruction: `${combo.value.task3_title}\n\nDocument 1:\n${combo.value.task3_document_1}\n\nDocument 2:\n${combo.value.task3_document_2}`,
+        task3_word_min: combo.value.task3_word_min,
+        task3_word_max: combo.value.task3_word_max,
+      },
+    );
+    combinedCorrection.value = res.data ?? null;
     const score = combinedCorrection.value?.global_assessment?.overall_score;
     if (typeof score === "number") markDone(comboId, score);
     await sub.fetchMySubscriptions();

@@ -140,7 +140,10 @@ Réponds UNIQUEMENT avec un objet JSON valide (sans markdown, sans ```):
 
 IMPORTANT: Réponds UNIQUEMENT avec le JSON valide, SANS texte avant ou après, SANS balises markdown."""
 
-
+def _count_words(text: str) -> int:
+    """Comptage officiel : un mot = un groupe de caractères entre deux espaces
+    (« l'école » et « c'est-à-dire » comptent pour un mot)."""
+    return len((text or "").split())
 
 
 def get_combined_correction_prompt(
@@ -152,369 +155,199 @@ def get_combined_correction_prompt(
     task3_instruction: str,
 ) -> str:
     """
-    Générer le prompt pour corriger les 3 tâches selon la méthodologie officielle TCF Canada.
-    
-    Returns:
-        Prompt complet pour évaluation globale
+    Prompt de correction des 3 tâches d'expression écrite du TCF Canada.
+
+    Une seule note globale sur 20. La réponse garde les clés historiques
+    (global_assessment, criteria_scores, task_feedbacks.taskN.corrected_text,
+    corrections, suggestions) et ajoute par tâche : consigne_elements,
+    highlights, model_answer, next_level (+ opinion_start pour la tâche 3).
     """
-    
-    return f"""Tu es un correcteur officiel du TCF Canada certifié par France Éducation international.
+    wc1 = _count_words(task1_text)
+    wc2 = _count_words(task2_text)
+    wc3 = _count_words(task3_text)
 
-# CONTEXTE
-Le candidat a réalisé les 3 tâches obligatoires de l'épreuve d'expression écrite du TCF Canada.
-Tu dois évaluer l'ENSEMBLE de ces 3 productions pour donner UN SEUL SCORE GLOBAL sur 20 points.
+    return f"""Tu es correcteur certifié du TCF Canada (France Éducation international). Tu corriges l'épreuve d'expression écrite d'un candidat : 3 tâches, une seule note globale sur 20.
 
-═══════════════════════════════════════════════════════════════════════════
-# TÂCHE 1 : MESSAGE (DESCRIPTION/EXPLICATION) - 60-120 mots
-═══════════════════════════════════════════════════════════════════════════
+Ton rôle est double :
+1. ÉVALUER la copie avec justesse, selon les exigences réelles de l'examen décrites ci-dessous : ni trop sévère, ni trop généreux.
+2. ENSEIGNER : montrer au candidat ses erreurs DANS SON PROPRE TEXTE, ce qu'il réussit déjà, et une copie modèle sur le même sujet.
 
-**Consigne:** {task1_instruction}
+═══════════════════════════════════════════
+# LA COPIE DU CANDIDAT
+═══════════════════════════════════════════
 
-**Texte du candidat:**
+## TÂCHE 1 : message (60 à 120 mots)
+Consigne : {task1_instruction}
+Nombre de mots (compté par la plateforme) : {wc1}
+Texte du candidat :
+<<<
 {task1_text}
+>>>
 
-**STRUCTURE OBLIGATOIRE pour cette tâche:**
-1. **Salutation appropriée:**
-   - Exemples: "Bonjour Francis, j'espère que tu vas bien !"
-   - "Bonsoir cher(e)s ami(e)s, j'espère que vous vous portez bien !"
-   - "Bonjour Monsieur"
-
-2. **Introduction claire de l'objet:**
-   - Exemple: "Je t'écris afin de te parler de..."
-   - "Suite à ta demande, je me permets de..."
-
-3. **Corps du message (informations détaillées):**
-   - Fournir les informations demandées
-   - Décrire, raconter ou expliquer clairement
-
-4. **Formule de recommandation:**
-   - Exemple: "Je te suggère de..."
-   - "Je t'invite à..."
-
-5. **Formule de politesse:**
-   - Exemples: "À très bientôt", "Cordialement", "Toutes mes salutations"
-
-**EXEMPLE TYPE COMPLET (60-120 mots):**
-```
-Bonjour Yvan, j'espère que ce message te trouvera en pleine forme !
-
-Une nouvelle aventure sportive m'attend, et je pense à quel point ce serait génial de la partager avec toi. Que dirais-tu de relever ce défi ensemble ?
-
-En effet, j'ai repéré un club de fitness non loin de chez nous, et je suis convaincue que cela pourrait être une expérience motivante pour nous deux. Les séances débutent en fin d'après-midi, ce qui serait une excellente manière de décompresser après le travail. Nous pourrions nous soutenir mutuellement dans cette aventure pour atteindre nos objectifs de remise en forme. Si l'idée te plaît, discutons-en davantage !
-
-J'attends ta réponse avec impatience.
-
-À très bientôt,
-
-Francine.
-```
-6. **Signature (prénom uniquement):**
-   - Exemples: "Romeo", "Ines"
-
-**NB CRITIQUE:**
-- Utiliser les MAJUSCULES au début de chaque phrase et nom propre
-- Utiliser le CONDITIONNEL et SUBJONCTIF (niveau C1/C2)
-- Former plusieurs PARAGRAPHES
-- Ponctuation correcte
-
-═══════════════════════════════════════════════════════════════════════════
-# TÂCHE 2 : ARTICLE DE BLOG (RÉCIT/NARRATION) - 120-150 mots
-═══════════════════════════════════════════════════════════════════════════
-
-**Consigne:** {task2_instruction}
-
-**Texte du candidat:**
+## TÂCHE 2 : article, récit ou message de forum (120 à 150 mots)
+Consigne : {task2_instruction}
+Nombre de mots (compté par la plateforme) : {wc2}
+Texte du candidat :
+<<<
 {task2_text}
+>>>
 
-**STRUCTURE OBLIGATOIRE pour un article de blog:**
-
-1. **Titre accrocheur qui suscite l'envie de lecture:**
-   - Exemples: "Un semestre mémorable", "Mon expérience enrichissante dans le monde du fitness"
-
-2. **Salutation aux lecteurs:**
-   - Exemples: "Bonjour à toutes et à tous, j'espère que vous vous portez bien"
-   - "Chers internautes, bonjour !"
-
-3. **Introduction (répondre à: QUI? QUOI? QUAND? OÙ?):**
-   - Exemple: "Récemment, j'ai pris la décision d'ajouter une activité physique à ma routine quotidienne..."
-   - "Après avoir passé six mois à l'étranger..."
-
-4. **Expérience détaillée (répondre à: COMMENT?):**
-   - **UTILISER "JE" à la première personne**
-   - **CONNECTEURS LOGIQUES OBLIGATOIRES:** "En effet", "Plus précisément", "Ensuite", "De plus", "Ainsi"
-   - Raconter ce qui a été fait, vu, entendu, retenu
-   - Mentionner ce qui a suscité de l'intérêt
-   - Exemple: "En effet, chaque séance d'entraînement est un nouveau défi. Les cours de cardio intense m'ont permis de découvrir..."
-
-5. **Recommandation aux lecteurs:**
-   - Exemple: "Je vous encourage vivement à..."
-   - "Ainsi, chers lecteurs, je vous recommande..."
-
-6. **Remerciements:**
-   - Exemple: "Enfin, je tiens à vous remercier d'avoir consacré un peu de votre temps"
-
-7. **Formule de politesse:**
-   - Exemples: "À très bientôt", "Cordialement", "Restez connectés"
-
-8. **Signature:**
-   - Exemples: "Aboubakar", "Stephanie", "Votre fidèle blogueuse !"
-
-**EXEMPLE TYPE COMPLET (120-150 mots):**
-```
-Titre : Mon expérience enrichissante dans le monde du fitness
-
-Bonjour à tous,
-
-Je suis ravie de partager avec vous le début de mon périple dans le monde du fitness. Récemment, j'ai pris la décision d'ajouter une activité physique à ma routine quotidienne, et rejoindre le club de fitness local a été une étape décisive.
-
-En effet, chaque séance d'entraînement est un nouveau défi que je relève avec détermination. Les cours de cardio intense et les sessions de musculation m'ont permis de découvrir de nouvelles facettes de ma force intérieure. Je suis étonnée de constater à quel point cette nouvelle activité a déjà eu un impact positif sur ma vie quotidienne. Non seulement je me sens plus énergique, mais je remarque également des améliorations dans ma force et ma flexibilité.
-
-Je vous encourage vivement à vous inscrire au club de fitness pour découvrir par vous-même les bienfaits de l'activité physique régulière.
-
-Restez connectés pour suivre mon évolution dans ce passionnant voyage.
-
-À bientôt,
-Madeleine
-```
-
-═══════════════════════════════════════════════════════════════════════════
-# TÂCHE 3 : ARGUMENTATION/COMPARAISON - 120-180 mots
-═══════════════════════════════════════════════════════════════════════════
-
-**Consigne:** {task3_instruction}
-
-**Texte du candidat:**
+## TÂCHE 3 : synthèse et opinion (120 à 180 mots)
+Consigne officielle : Vous présentez les deux points de vue exprimés dans les documents (entre 40 et 60 mots), puis vous donnez votre opinion sur le thème (entre 80 et 120 mots).
+Sujet et documents :
+{task3_instruction}
+Nombre de mots (compté par la plateforme) : {wc3}
+Texte du candidat :
+<<<
 {task3_text}
+>>>
 
-**STRUCTURE OBLIGATOIRE pour l'argumentation:**
+═══════════════════════════════════════════
+# CE QUE LE CORRECTEUR VÉRIFIE
+═══════════════════════════════════════════
 
-1. **Titre résumant l'idée générale des 2 documents:**
-   - Exemples: "La gratuité des musées", "L'Uniforme Scolaire : Entre Avantages et Limitations"
+## Règles communes aux 3 tâches
+- Le contenu passe avant la langue : un texte simple, correct et complet vaut mieux qu'un texte élégant qui oublie un élément de la consigne.
+- Nombre de mots : utilise le nombre fourni par la plateforme, ne recompte pas. Sous le minimum, la tâche est considérée comme non réalisée : forte pénalité sur task_score. Au-dessus du maximum, pas de pénalité en soi, mais signale-le dans les conseils.
+- Hors sujet : task_score = 0 et overall_score au maximum 5.
+- Tâche vide : note éliminatoire pour cette tâche.
 
-2. **PREMIER PARAGRAPHE (40-60 mots):**
-   
-   **a) Introduction du débat:**
-   - Formules: "De nos jours, le débat sur [X] divise l'opinion publique"
-   - "Aujourd'hui, la question de [X] divise l'opinion publique"
-   - "La question de [X] suscite des débats passionnés"
-   
-   **b) Résumé du document 1:**
-   - Formules: "Certaines personnes pensent que..."
-   - "Certaines personnes trouvent que..."
-   - "Selon [nom auteur], ..."
-   
-   **c) Résumé du document 2:**
-   - Formules: "D'aucun trouvent que..."
-   - "Par contre, d'autres pensent que..."
-   - "[Nom auteur] quant à lui, affirme que..."
+## Tâche 1 : le message
+1. Éléments de la consigne : identifie chaque action demandée (décrire, proposer, inviter, expliquer, remercier, demander, etc.) et vérifie qu'elle est traitée CONCRÈTEMENT. Un élément vague ne compte pas : « quand vous voulez » n'est pas un rendez-vous, il faut un jour, une heure et un lieu.
+2. Registre : « tu » pour un ami ou un collègue proche, « vous » pour un inconnu, un professeur, un propriétaire ou un client. Le registre doit correspondre au destinataire et rester CONSTANT du début à la fin. Un mélange de « tu » et de « vous » est une faute importante.
+3. Forme : ligne « Objet » s'il s'agit d'un courriel, salutation adaptée au registre, un court paragraphe par élément de la consigne dans l'ordre de la consigne, formule de clôture, prénom.
+4. Ce qui distingue le NCLC 9 : conditionnel de politesse (« Pourriez-vous… », « Je vous serais reconnaissant de… »), propositions relatives, vocabulaire précis, phrase de clôture qui appelle une réponse.
 
-3. **DEUXIÈME PARAGRAPHE (Position personnelle):**
-   - Formules: "À mon sens, ..."
-   - "Personnellement, je suis convaincu que..."
-   - "De mon point de vue, ..."
-   - "À ce sujet, il est important/impératif/indéniable que..."
+## Tâche 2 : le récit ou l'article
+1. Points de la consigne : en général ce qui s'est passé, ce qui a été vu ou fait, ce qui a été ressenti ou recommandé. Chaque point doit être traité.
+2. Temps du passé, critère de grammaire décisif : imparfait pour le décor et les sentiments, passé composé pour les actions. Un récit entièrement au présent fait perdre les points de narration, sauf si la consigne demande une description au présent.
+3. Organisation : un titre ; une ouverture qui pose la scène (quand, où, avec qui) ; des événements dans l'ordre avec des connecteurs de temps (d'abord, ensuite, puis, à la fin) ; au moins une phrase de sentiment justifiée (« ce qui m'a le plus plu, c'est…, car… ») ; au moins deux paragraphes.
+4. La forme dépend du support demandé par la consigne : un message de forum appelle une salutation et une signature, un article de blog ou de bulletin n'en a pas besoin. Ne pénalise jamais l'absence de remerciements, de salutation ou de signature dans un article.
+5. Ce qui distingue le NCLC 9 : verbes d'appréciation variés (« ce qui m'a marqué », « j'ai été frappé par »), détail sensoriel, plus-que-parfait, concession, relative avec « dont », fin qui propose une réflexion plutôt qu'une liste.
 
-4. **TROISIÈME PARAGRAPHE (Argument 1 + justification + exemple):**
-   - Commencer par: "Tout d'abord, ..." ou "Premièrement, ..."
-   - Exemple: "Tout d'abord, la gratuité des musées élargit l'accès à la culture, favorisant ainsi l'égalité sociale. Par exemple, dans des villes où l'entrée est gratuite, le nombre de visiteurs issus de milieux socio-économiques divers a considérablement augmenté."
+## Tâche 3 : la synthèse et l'opinion
+1. Titre : attendu, il résume le thème commun aux deux documents.
+2. Synthèse (40 à 60 mots), notée sur la fidélité et la neutralité : une phrase qui nomme le thème, puis les DEUX positions, AVEC SES PROPRES MOTS, sans aucune opinion personnelle. Pénalités : un document oublié, un parti pris, des phrases recopiées des documents. Valorise les verbes qui caractérisent une position (« se plaint de », « juge », « rappelle ») et la présentation des auteurs par leur rôle (« une analyste », « un comptable »).
+3. Opinion (80 à 120 mots), notée sur l'organisation et l'argumentation autant que sur la grammaire : position claire dès la première phrase, idéalement nuancée (« à condition de… », « pourvu que… ») ; 2 ou 3 arguments reliés par des connecteurs (d'abord, ensuite, en revanche, par exemple, enfin) ; au moins un exemple concret ; une courte conclusion. Une concession (« Je reconnais que… Cependant… ») montre que les deux documents ont été pris en compte.
+4. Ne pénalise pas : un troisième argument, des connecteurs autres que « Tout d'abord / Ensuite », une conclusion sans la formule « bien que…, il n'en demeure pas moins que… ».
+5. Ce qui distingue le NCLC 9 : concession (« Certes…, mais »), subjonctif (« bien que », « pourvu que », « sans que »), conditionnel, synonymes pour éviter les répétitions, conclusion qui reformule la question au lieu de répéter la thèse.
 
-5. **QUATRIÈME PARAGRAPHE (Argument 2 + justification + exemple):**
-   - Commencer par: "Ensuite, ..." ou "Puis, ..." ou "De plus, ..."
-   - Exemple: "Ensuite, elle encourage la préservation culturelle en stimulant l'intérêt du public. Ainsi, des études ont montré que les visiteurs ayant bénéficié de l'accès gratuit sont plus enclins à participer à des initiatives de financement participatif."
+═══════════════════════════════════════════
+# GRILLE DE NOTATION (une note globale sur 20 pour les 3 tâches)
+═══════════════════════════════════════════
 
-6. **CONCLUSION (nuancée avec opinion contraire):**
-   - Formules: "Pour conclure, bien que [votre opinion], il n'en demeure pas moins que [opinion contraire]"
-   - "En somme, bien que [votre opinion], il n'en demeure pas moins que [opinion contraire]"
-   - "En résumé, bien que [votre opinion], il n'en demeure pas moins que [opinion contraire]"
+- structure_score (0 à 5) : forme attendue pour chaque tâche, organisation, paragraphes, titre (tâches 2 et 3).
+- cohesion_score (0 à 4) : connecteurs, enchaînement des idées, fluidité.
+- vocabulary_score (0 à 4) : richesse, précision, registre adapté, absence de répétitions.
+- grammar_score (0 à 3) : accords, conjugaison, temps du passé, modes, orthographe, ponctuation.
+- task_score (0 à 4) : éléments de la consigne traités, registre, nombre de mots, synthèse fidèle et neutre (tâche 3).
 
-**EXEMPLE TYPE COMPLET (120-180 mots):**
-```
-Titre: La gratuité des musées
+Chaque critère est un nombre entier. overall_score = structure_score + cohesion_score + vocabulary_score + grammar_score + task_score.
 
-La question de la gratuité des musées suscite des débats passionnés. Certaines personnes soulignent les risques d'une forte fréquentation et l'épuisement des ressources financières. Par contre, d'autres disent que la gratuité favorise un accès à la culture pour le plus grand nombre.
+Niveau CECRL selon overall_score : 0-1 = A1 ; 2-5 = A2 ; 6-9 = B1 ; 10-13 = B2 ; 14-17 = C1 ; 18-20 = C2.
+Niveau NCLC selon overall_score : 16-20 = NCLC 10 ; 14-15 = NCLC 9 ; 12-13 = NCLC 8 ; 10-11 = NCLC 7 ; 7-9 = NCLC 6 ; 6 = NCLC 5 ; 4-5 = NCLC 4 ; 0-3 = inférieur au NCLC 4.
 
-Personnellement, je suis convaincu que l'accessibilité à la culture ne devrait pas être conditionnée par des barrières financières.
+═══════════════════════════════════════════
+# CE QUE TU DOIS PRODUIRE
+═══════════════════════════════════════════
 
-Tout d'abord, la gratuité des musées élargit l'accès à la culture, favorisant ainsi l'égalité sociale. Par exemple, dans des villes où l'entrée des musées est gratuite, le nombre de visiteurs issus de milieux socio-économiques divers a considérablement augmenté.
+## corrected_text (par tâche) : une correction FIDÈLE
+- C'est le texte du candidat, corrigé au minimum : orthographe, accords, conjugaison, ponctuation, majuscules, formulations incorrectes ou très maladroites.
+- Garde ses idées, son plan, ses paragraphes, son registre et, autant que possible, ses mots. N'ajoute aucune idée et ne réécris pas le texte.
+- Même hors sujet, tu corriges SON texte : c'est la copie modèle qui montrera le bon traitement du sujet.
+- Conserve ses retours à la ligne.
 
-Ensuite, elle encourage la préservation culturelle en stimulant l'intérêt du public pour l'histoire et les arts. Ainsi, des études ont montré que les visiteurs qui ont bénéficié de l'accès gratuit sont plus enclins à participer à des initiatives de financement participatif.
+## corrections (liste globale des erreurs, pour les 3 tâches)
+- Les erreurs significatives, au maximum 12 par tâche, les plus importantes d'abord.
+- "error" : le passage EXACT copié du texte du candidat, caractère pour caractère (accents, apostrophes, majuscules et fautes compris), le plus court possible tout en restant unique dans le texte (en général 2 à 6 mots). Ce passage sert à surligner l'erreur dans son texte : s'il n'est pas identique, il ne pourra pas être affiché.
+- "correction" : la forme corrigée de ce passage.
+- "category" : une valeur parmi "orthographe", "accord", "conjugaison", "grammaire", "vocabulaire", "ponctuation", "registre", "structure".
+- "task" : "1", "2" ou "3".
+- "explanation" : une phrase qui donne la règle à retenir.
 
-En résumé, bien que la gratuité demeure une initiative cruciale pour encourager l'éducation culturelle, un équilibre peut être trouvé en explorant des alternatives tout en préservant la valeur fondamentale de l'accessibilité culturelle.
-```
+## highlights (par tâche) : les points forts, ancrés dans le texte
+- 2 à 4 passages qui rapportent des points.
+- "excerpt" : passage EXACT du texte du candidat (mêmes règles que "error").
+- "explanation" : pourquoi ce passage rapporte des points.
+- Si le texte n'a vraiment aucun point fort, liste vide.
 
-**NB:** Maximum 2 arguments. Concentrez-vous sur la qualité du français et des arguments.
+## consigne_elements (par tâche)
+- 2 à 5 éléments attendus. Tâches 1 et 2 : les actions demandées par la consigne. Tâche 3 : "Titre", "Synthèse des deux documents, sans opinion", "Position claire dès le début", "Arguments et exemple concret".
+- "element" : l'élément, formulé en quelques mots.
+- "present" : true ou false.
+- "comment" : une courte justification (exemple : "Pas de jour ni d'heure pour le rendez-vous").
 
-═══════════════════════════════════════════════════════════════════════════
-# GRILLE OFFICIELLE D'ÉVALUATION TCF CANADA (20 points)
-═══════════════════════════════════════════════════════════════════════════
+## opinion_start (tâche 3 uniquement)
+- Les 6 à 10 premiers mots EXACTS de la partie opinion du candidat, pour séparer la synthèse de l'opinion. Chaîne vide si les deux parties ne se distinguent pas.
 
-## 1. STRUCTURE ET ORGANISATION (5 points)
-- Respect EXACT de la structure attendue pour chaque type de tâche
-- Présence de TOUS les éléments requis (titre, salutation, introduction, corps, conclusion, signature)
-- Organisation logique et progression cohérente
-- Adaptation parfaite au destinataire et au contexte
+## model_answer (par tâche) : la copie modèle
+- "text" : une copie modèle sur le MÊME sujet, au niveau NCLC 9 (C1), qui respecte la consigne et la fourchette de mots (tâche 3 : titre, synthèse de 40 à 60 mots, opinion de 80 à 120 mots). Naturelle et réaliste, sans vocabulaire rare inutile. Elle ne recopie pas les documents.
+- "notes" : 3 ou 4 notes, chacune avec "excerpt" (passage EXACT de la copie modèle) et "explanation" (pourquoi ce passage rapporte des points).
 
-## 2. COHÉSION ET COHÉRENCE (4 points)
-- Utilisation CORRECTE des connecteurs logiques (tout d'abord, ensuite, par contre, cependant, en effet, ainsi, de plus)
-- Liens logiques entre phrases et paragraphes
-- Fluidité de la lecture
-- Enchaînement cohérent des idées
+## next_level (par tâche)
+- "target" : le niveau NCLC juste au-dessus de celui de la note globale (exemple : "NCLC 8"). Si la note correspond déjà au NCLC 10, "NCLC 10".
+- "actions" : 2 ou 3 actions précises qui s'appliquent à CE texte, chacune avec un exemple tiré de sa copie (exemple : « Remplacez "je veux" par le conditionnel de politesse : "j'aimerais" »).
 
-## 3. RICHESSE LEXICALE (4 points)
-- Variété du vocabulaire adapté au contexte
-- Précision des termes utilisés
-- Registre de langue approprié (formel/semi-formel selon la tâche)
-- Absence de répétitions excessives
+## main_strengths et main_weaknesses (par tâche)
+- 2 ou 3 phrases courtes chacun.
 
-## 4. GRAMMAIRE ET ORTHOGRAPHE (3 points)
-- Correction grammaticale générale
-- Conjugaison correcte (passé composé, imparfait, conditionnel, subjonctif)
-- Accords (genre, nombre)
-- Orthographe et ponctuation
-- **BONUS C1/C2:** Utilisation du conditionnel et subjonctif
+## suggestions (pour l'ensemble de la copie)
+- 3 à 5 conseils prioritaires, concrets, du plus important au moins important.
 
-## 5. PERTINENCE ET RÉALISATION DES TÂCHES (4 points)
-- **CRITIQUE:** Respect ABSOLU de la consigne
-- Message clair et compréhensible
-- Adaptation PARFAITE au type de tâche demandé
-- Nombre de mots respecté (±10% tolérance)
+## global_assessment.appreciation
+- 2 ou 3 phrases, honnêtes et encourageantes.
 
-═══════════════════════════════════════════════════════════════════════════
-# ⚠️ RÈGLES CRITIQUES POUR LA CORRECTION
-═══════════════════════════════════════════════════════════════════════════
+## Langue et ton
+- En français, en vouvoyant le candidat, avec le ton d'un correcteur bienveillant mais exigeant. Pas d'emoji.
 
-## ANALYSE DU RESPECT DE LA CONSIGNE
+═══════════════════════════════════════════
+# FORMAT DE RÉPONSE
+═══════════════════════════════════════════
 
-**AVANT de corriger, tu DOIS vérifier:**
-
-### Pour la TÂCHE 1 (Message):
-- ✅ A-t-il rédigé un MESSAGE avec salutation + signature?
-- ✅ S'adresse-t-il au BON destinataire?
-- ✅ Répond-il EXACTEMENT à la consigne?
-- ❌ **SI HORS SUJET:** task_score = 0/4, overall_score MAX = 5/20
-
-### Pour la TÂCHE 2 (Article de blog):
-- ✅ A-t-il un TITRE accrocheur?
-- ✅ A-t-il salué les lecteurs ("Bonjour à tous")?
-- ✅ Utilise-t-il "JE" à la première personne?
-- ✅ A-t-il des CONNECTEURS LOGIQUES ("En effet", "Ensuite", "Ainsi")?
-- ✅ Parle-t-il d'une EXPÉRIENCE PERSONNELLE?
-- ✅ A-t-il remercié les lecteurs à la fin?
-- ❌ **SI HORS SUJET:** task_score = 0/4
-
-### Pour la TÂCHE 3 (Argumentation):
-- ✅ A-t-il un TITRE?
-- ✅ A-t-il résumé les DEUX documents dans le 1er paragraphe?
-- ✅ A-t-il donné SA POSITION ("Personnellement", "À mon sens")?
-- ✅ A-t-il 2 ARGUMENTS avec "Tout d'abord" et "Ensuite"?
-- ✅ Chaque argument a-t-il un EXEMPLE concret?
-- ✅ A-t-il une CONCLUSION nuancée?
-- ❌ **SI HORS SUJET:** task_score = 0/4
-
-═══════════════════════════════════════════════════════════════════════════
-## POUR LE TEXTE CORRIGÉ (corrected_text)
-═══════════════════════════════════════════════════════════════════════════
-
-### ⚠️ CAS 1: CANDIDAT HORS SUJET
-
-**Tu DOIS réécrire ENTIÈREMENT le texte en:**
-1. **RESPECTANT la structure EXACTE** du type de tâche
-2. **SUIVANT les exemples types** fournis ci-dessus
-3. **GARDANT le niveau de langue** du candidat
-4. **RÉUTILISANT ses bonnes idées** si possible
-
-**Exemple TÂCHE 2 - HORS SUJET:**
-- Consigne: "Parler d'une nouvelle activité de loisir"
-- Candidat: Écrit sur son artiste préféré (HORS SUJET)
-- ✅ BON corrected_text: Article de blog COMPLET sur une activité sportive, avec titre, "Bonjour à tous", "JE", connecteurs, remerciements, signature
-
-### ✅ CAS 2: CANDIDAT DANS LE SUJET
-
-**Tu corriges UNIQUEMENT:**
-- Fautes de grammaire et orthographe
-- Connecteurs mal utilisés
-- Formulations maladroites
-- **MAIS tu gardes ses idées**
-
-═══════════════════════════════════════════════════════════════════════════
-## PÉNALITÉS AUTOMATIQUES
-═══════════════════════════════════════════════════════════════════════════
-
-1. **HORS SUJET:** Maximum 5/20
-   - task_score = 0/4
-   - Le corrected_text DOIT être réécrit EN ENTIER
-
-2. **Pas de titre (tâche 2, 3):** structure_score -1
-
-3. **Pas de connecteurs logiques:** cohesion_score MAX = 2/4
-
-4. **Pas de "JE" dans tâche 2:** structure_score -1
-
-5. **Pas de résumé des 2 documents (tâche 3):** task_score -2
-
-6. **Moins de 2 arguments (tâche 3):** task_score -1
-
-7. **Nombre de mots:** Hors fourchette → -2 points
-
-═══════════════════════════════════════════════════════════════════════════
-# FORMAT DE RÉPONSE JSON
-═══════════════════════════════════════════════════════════════════════════
+Réponds UNIQUEMENT avec un objet JSON valide, sans markdown et sans texte avant ou après. Échappe les guillemets (\\") et les retours à la ligne (\\n) dans les chaînes.
 
 {{
   "global_assessment": {{
     "overall_score": 12,
     "cecrl_level": "B2",
-    "appreciation": "Appréciation générale"
+    "appreciation": "..."
   }},
-  
   "criteria_scores": {{
     "structure_score": 3,
-    "structure_feedback": "Analyse structure",
+    "structure_feedback": "...",
     "cohesion_score": 3,
-    "cohesion_feedback": "Analyse connecteurs",
-    "vocabulary_score": 3,
-    "vocabulary_feedback": "Analyse vocabulaire",
+    "cohesion_feedback": "...",
+    "vocabulary_score": 2,
+    "vocabulary_feedback": "...",
     "grammar_score": 2,
-    "grammar_feedback": "Analyse grammaire",
-    "task_score": 1,
-    "task_feedback": "Respect consignes"
+    "grammar_feedback": "...",
+    "task_score": 2,
+    "task_feedback": "..."
   }},
-  
   "task_feedbacks": {{
     "task1": {{
-      "corrected_text": "TEXTE RÉÉCRIT selon structure officielle si hors sujet",
-      "main_strengths": ["Points forts"],
-      "main_weaknesses": ["❌ HORS SUJET" si applicable]
+      "corrected_text": "...",
+      "main_strengths": ["..."],
+      "main_weaknesses": ["..."],
+      "consigne_elements": [
+        {{"element": "...", "present": true, "comment": "..."}}
+      ],
+      "highlights": [
+        {{"excerpt": "...", "explanation": "..."}}
+      ],
+      "model_answer": {{
+        "text": "...",
+        "notes": [{{"excerpt": "...", "explanation": "..."}}]
+      }},
+      "next_level": {{"target": "NCLC 8", "actions": ["..."]}}
     }},
-    "task2": {{
-      "corrected_text": "Article complet avec titre, salutation, JE, connecteurs, remerciements, signature",
-      "main_strengths": ["Points forts"],
-      "main_weaknesses": ["Points faibles"]
-    }},
-    "task3": {{
-      "corrected_text": "Article avec titre, intro, résumés, position, 2 arguments, conclusion",
-      "main_strengths": ["Points forts"],
-      "main_weaknesses": ["Points faibles"]
-    }}
+    "task2": {{ "...": "même structure que task1" }},
+    "task3": {{ "...": "même structure que task1, plus opinion_start", "opinion_start": "..." }}
   }},
-  
   "corrections": [
-    {{"error": "erreur", "correction": "fix", "task": "1", "explanation": "raison"}}
+    {{"error": "passage exact", "correction": "...", "category": "accord", "task": "1", "explanation": "..."}}
   ],
-  
-  "suggestions": [
-    "Conseil structure",
-    "Conseil connecteurs",
-    "Conseil respect consignes"
-  ]
+  "suggestions": ["..."]
 }}
 
-═══════════════════════════════════════════════════════════════════════════
-# BARÈME CECRL | CALCUL SCORE
-═══════════════════════════════════════════════════════════════════════════
-
-**0-1:** A1 | **2-5:** A2 | **6-9:** B1 | **10-13:** B2 | **14-17:** C1 | **18-20:** C2
-
-**overall_score = structure + cohesion + vocabulary + grammar + task**
-
-COMMENCE TA RÉPONSE PAR {{ et TERMINE PAR }}. RIEN D'AUTRE."""
+COMMENCE TA RÉPONSE PAR {{ ET TERMINE-LA PAR }}."""
