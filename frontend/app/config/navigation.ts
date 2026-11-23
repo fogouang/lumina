@@ -131,11 +131,16 @@ export const adminSections: NavSection[] = [
     title: "Utilisateurs",
     items: [
       { label: "Utilisateurs", to: "/admin/users", icon: "pi pi-users" },
+      {
+        label: "Suivi des étudiants",
+        to: "/admin/suivi",
+        icon: "pi pi-chart-line",
+      },
       { label: "Abonnements", to: "/admin/subscriptions", icon: "pi pi-crown" },
       { label: "Paiements", to: "/admin/payments", icon: "pi pi-credit-card" },
     ],
   },
-  
+
   {
     title: "Parrainage",
     items: [
@@ -163,6 +168,11 @@ export const ambassadorSections: NavSection[] = [
         to: "/ambassadeur",
         icon: "pi pi-users",
         exact: true,
+      },
+      {
+        label: "Mes étudiants",
+        to: "/ambassadeur/etudiants",
+        icon: "pi pi-chart-line",
       },
     ],
   },
