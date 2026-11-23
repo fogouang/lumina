@@ -19,7 +19,7 @@ from app.modules.users.models import User
 from app.modules.payments.models import Payment
 from app.modules.subscriptions.models import Subscription
 from app.modules.analytics.models import StudentAggregatedStats
-from app.modules.analytics.schemas import AnalyticsData, MonthlyRevenueData, MonthlyUsersData, MonthlySubscriptionsData
+from app.modules.analytics.schemas import AnalyticsData, MonthlyRevenueData, MonthlyUsersData, MonthlySubscriptionsData, DashboardStats
 
 router = APIRouter(prefix="/stats", tags=["Statistics"])
 
@@ -50,7 +50,7 @@ async def get_analytics_data(
     revenue_query = (
         select(
             func.date_trunc('month', Payment.created_at).label('month'),
-            func.sum(Payment.amount).label('revenue')
+            func.sum(func.coalesce(Payment.amount_paid, Payment.amount)).label('revenue')
         )
         .where(
             and_(
@@ -210,7 +210,7 @@ async def get_analytics_data(
 
 @router.get(
     "/dashboard",
-    response_model=SuccessResponse[dict],
+    response_model=SuccessResponse[DashboardStats],
     summary="Stats globales du dashboard"
 )
 async def get_dashboard_stats(
@@ -221,70 +221,105 @@ async def get_dashboard_stats(
     Stats globales pour le dashboard admin.
     """
     from datetime import date
+
+    from app.modules.ai_usage.models import AIUsageLog
+    from app.modules.exam_attempts.models import ExamAttempt
     from app.modules.series.models import Series
 
     if not current_user or current_user.role != UserRole.PLATFORM_ADMIN:
         raise ForbiddenException(detail="Seuls les admins peuvent accéder au dashboard")
 
-    # Total utilisateurs
-    total_users_result = await db.execute(select(func.count(User.id)))
-    total_users = total_users_result.scalar_one()
+    today = date.today()
+    first_day = today.replace(day=1)
 
-    # Abonnements actifs
-    active_subs_result = await db.execute(
-        select(func.count(Subscription.id))
-        .where(Subscription.is_active == True)
-    )
-    active_subscriptions = active_subs_result.scalar_one()
+    # Montant réellement encaissé (après code promo)
+    paid_amount = func.coalesce(Payment.amount_paid, Payment.amount)
+
+    # Total utilisateurs
+    total_users = (await db.execute(select(func.count(User.id)))).scalar_one()
+
+    # Abonnements actifs : actifs ET non expirés
+    active_subscriptions = (
+        await db.execute(
+            select(func.count(Subscription.id)).where(
+                Subscription.is_active == True,  # noqa: E712
+                Subscription.end_date >= today,
+            )
+        )
+    ).scalar_one()
 
     # Revenu total
-    revenue_result = await db.execute(
-        select(func.sum(Payment.amount))
-        .where(Payment.payment_status == PaymentStatus.COMPLETED)
+    total_revenue = float(
+        (
+            await db.execute(
+                select(func.sum(paid_amount)).where(Payment.payment_status == PaymentStatus.COMPLETED)
+            )
+        ).scalar_one()
+        or 0
     )
-    total_revenue = float(revenue_result.scalar_one() or 0)
 
     # Revenu ce mois
-    first_day = date.today().replace(day=1)
-    monthly_revenue_result = await db.execute(
-        select(func.sum(Payment.amount))
-        .where(
-            Payment.payment_status == PaymentStatus.COMPLETED,
-            Payment.created_at >= first_day
-        )
+    monthly_revenue = float(
+        (
+            await db.execute(
+                select(func.sum(paid_amount)).where(
+                    Payment.payment_status == PaymentStatus.COMPLETED,
+                    Payment.created_at >= first_day,
+                )
+            )
+        ).scalar_one()
+        or 0
     )
-    monthly_revenue = float(monthly_revenue_result.scalar_one() or 0)
 
     # Total paiements complétés
-    total_payments_result = await db.execute(
-        select(func.count(Payment.id))
-        .where(Payment.payment_status == PaymentStatus.COMPLETED)
-    )
-    total_payments = total_payments_result.scalar_one()
+    total_payments = (
+        await db.execute(
+            select(func.count(Payment.id)).where(Payment.payment_status == PaymentStatus.COMPLETED)
+        )
+    ).scalar_one()
 
     # Séries actives
-    active_series_result = await db.execute(
-        select(func.count(Series.id))
-        .where(Series.is_active == True)
-    )
-    active_series = active_series_result.scalar_one()
+    active_series = (
+        await db.execute(select(func.count(Series.id)).where(Series.is_active == True))  # noqa: E712
+    ).scalar_one()
 
-    # Tentatives totales
-    attempts_result = await db.execute(
-        select(func.sum(StudentAggregatedStats.total_attempts))
-    )
-    total_attempts = attempts_result.scalar_one() or 0
+    # Tentatives : comptées directement (StudentAggregatedStats n'est pas alimentée)
+    total_attempts = (await db.execute(select(func.count(ExamAttempt.id)))).scalar_one()
 
-    return SuccessResponse(
-        data={
-            "total_users":          total_users,
-            "active_subscriptions": active_subscriptions,
-            "total_revenue":        total_revenue,
-            "monthly_revenue":      monthly_revenue,
-            "total_payments":       total_payments,
-            "active_series":        active_series,
-            "total_attempts":       total_attempts,
-            "ai_corrections":       0,
-        },
-        message="Stats dashboard récupérées"
+    # Consommation de l'IA
+    ai_total = (
+        await db.execute(
+            select(
+                func.count(AIUsageLog.id),
+                func.coalesce(func.sum(AIUsageLog.cost_usd), 0),
+                func.coalesce(func.avg(AIUsageLog.cost_usd), 0),
+                func.coalesce(func.avg(AIUsageLog.duration_seconds), 0),
+            )
+        )
+    ).one()
+    ai_month = (
+        await db.execute(
+            select(
+                func.count(AIUsageLog.id),
+                func.coalesce(func.sum(AIUsageLog.cost_usd), 0),
+            ).where(AIUsageLog.created_at >= first_day)
+        )
+    ).one()
+
+    stats = DashboardStats(
+        total_users=total_users,
+        active_subscriptions=active_subscriptions,
+        total_revenue=total_revenue,
+        monthly_revenue=monthly_revenue,
+        total_payments=total_payments,
+        active_series=active_series,
+        total_attempts=total_attempts,
+        ai_corrections=ai_total[0],
+        ai_corrections_month=ai_month[0],
+        ai_cost_month_usd=round(float(ai_month[1]), 4),
+        ai_cost_total_usd=round(float(ai_total[1]), 4),
+        ai_avg_cost_usd=round(float(ai_total[2]), 4),
+        ai_avg_duration_seconds=round(float(ai_total[3]), 1),
     )
+
+    return SuccessResponse(data=stats, message="Stats dashboard récupérées")

@@ -247,6 +247,27 @@ Chaque critère est un nombre entier. overall_score = structure_score + cohesion
 Niveau CECRL selon overall_score : 0-1 = A1 ; 2-5 = A2 ; 6-9 = B1 ; 10-13 = B2 ; 14-17 = C1 ; 18-20 = C2.
 Niveau NCLC selon overall_score : 16-20 = NCLC 10 ; 14-15 = NCLC 9 ; 12-13 = NCLC 8 ; 10-11 = NCLC 7 ; 7-9 = NCLC 6 ; 6 = NCLC 5 ; 4-5 = NCLC 4 ; 0-3 = inférieur au NCLC 4.
 
+## Calibrage : à appliquer strictement
+Compte les erreurs de langue (accords, conjugaison, orthographe, ponctuation) sur l'ensemble des 3 tâches, rapportées à 100 mots :
+- grammar_score = 3 : erreurs rares et mineures (moins de 1 pour 100 mots) ;
+- grammar_score = 2 : quelques erreurs qui ne gênent pas la lecture (1 à 2 pour 100 mots) ;
+- grammar_score = 1 : erreurs fréquentes (3 à 5 pour 100 mots) ;
+- grammar_score = 0 : erreurs très fréquentes (plus de 5 pour 100 mots) ou qui gênent la compréhension.
+
+Plafonds de la note globale (le plus bas s'applique) :
+- erreurs fréquentes sur des accords ou des conjugaisons de base (participe passé, accord sujet-verbe, infinitif à la place du participe : « je suis aller », « nous avons participer ») : overall_score au maximum 11 ;
+- erreurs très fréquentes : overall_score au maximum 9 ;
+- mélange de « tu » et de « vous » dans le message de la tâche 1 : task_score au maximum 2 ;
+- passage recopié d'un document dans la synthèse de la tâche 3 : task_score au maximum 2 ;
+- synthèse qui contient l'avis du candidat : task_score au maximum 2.
+
+Repères de niveau :
+- 10-11 (NCLC 7) : les 3 tâches sont réalisées, organisées, avec des connecteurs simples ; quelques erreurs, sans gêne pour la lecture ;
+- 12-13 (NCLC 8) : textes bien construits, vocabulaire assez varié, erreurs peu nombreuses et rarement sur des structures de base ;
+- 14-15 (NCLC 9) : langue presque sans faute, structures complexes maîtrisées (subjonctif, conditionnel, concession, relatives), vocabulaire précis ;
+- 16 et plus (NCLC 10) : copie quasi parfaite, fluide et idiomatique.
+
+Avant de répondre, vérifie la cohérence : la note doit correspondre à ces repères, et l'appréciation comme les commentaires des critères ne doivent JAMAIS contredire tes propres constats (si le registre est mélangé, ne dis pas qu'il est respecté).
 ═══════════════════════════════════════════
 # CE QUE TU DOIS PRODUIRE
 ═══════════════════════════════════════════

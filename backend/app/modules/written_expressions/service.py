@@ -337,7 +337,12 @@ class WrittenExpressionService:
             raise BadRequestException(detail="cecrl_level manquant")
         if "appreciation" not in result["global_assessment"]:
             raise BadRequestException(detail="appreciation manquant")
+        # Consommation de l'IA (journal des coûts)
+        usage = result.pop("usage", None)
+        from app.modules.ai_usage.service import record_ai_usage
 
+        await record_ai_usage(self.db, user_id=current_user.id, feature="ee_series", usage=usage)
+        total_tokens = (usage or {}).get("input_tokens", 0) + (usage or {}).get("output_tokens", 0)
         # ✅ SUCCÈS → Consommer le crédit MAINTENANT
         credit_result = await credit_manager.check_and_consume_credit(
             user_id=current_user.id,
@@ -369,6 +374,7 @@ class WrittenExpressionService:
                 appreciation=result["global_assessment"]["appreciation"],
                 corrections_json={"corrections": result["corrections"]},
                 suggestions_json={"suggestions": result["suggestions"]},
+                ai_cost_tokens=total_tokens if i == 0 else None,
             )
             
             if i == 0:

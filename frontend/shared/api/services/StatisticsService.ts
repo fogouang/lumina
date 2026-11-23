@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { SuccessResponse_AnalyticsData_ } from '../models/SuccessResponse_AnalyticsData_';
-import type { SuccessResponse_dict_ } from '../models/SuccessResponse_dict_';
+import type { SuccessResponse_DashboardStats_ } from '../models/SuccessResponse_DashboardStats_';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -34,12 +34,12 @@ export class StatisticsService {
      * Stats globales du dashboard
      * Stats globales pour le dashboard admin.
      * @param accessToken
-     * @returns SuccessResponse_dict_ Successful Response
+     * @returns SuccessResponse_DashboardStats_ Successful Response
      * @throws ApiError
      */
     public static getDashboardStatsApiV1StatsDashboardGet(
         accessToken?: (string | null),
-    ): CancelablePromise<SuccessResponse_dict_> {
+    ): CancelablePromise<SuccessResponse_DashboardStats_> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/stats/dashboard',

@@ -516,8 +516,17 @@ async def ai_correct_combined(
         suggestions_json=result.get("suggestions", []),
     )
     db.add(attempt)
-    await db.commit()
 
+    from app.modules.ai_usage.service import record_ai_usage
+
+    await record_ai_usage(db, user_id=current_user.id, feature="ee_simulator", usage=result.get("usage"))
+    await db.commit()
+    # La consommation n'est montrée qu'aux admins (et en développement, via un compte admin)
+    from app.shared.enums import UserRole
+
+    if current_user.role != UserRole.PLATFORM_ADMIN:
+        result.pop("usage", None)
+        
     return SuccessResponse(
         data=EECombinedCorrectionResponse.model_validate(result),
         message="Correction combinée effectuée",

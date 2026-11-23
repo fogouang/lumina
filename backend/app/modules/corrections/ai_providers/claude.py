@@ -2,6 +2,7 @@
 Provider Claude (Anthropic) pour correction IA.
 """
 import json
+import time
 import logging
 from typing import Any
 
@@ -102,6 +103,50 @@ class ClaudeProvider(AIProvider):
             ) from e
 
     async def correct_combined(self, prompt: str) -> dict[str, Any]:
+        """Corriger les 3 tâches avec un prompt combiné."""
+        try:
+            started = time.perf_counter()
+            response = await self.client.messages.create(
+                model=self.model_id,
+                max_tokens=self.max_tokens_combined,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            duration = time.perf_counter() - started
+
+            # Coût réel de la correction
+            usage = response.usage
+            cost_usd = (
+                usage.input_tokens * PRICE_INPUT_PER_M
+                + usage.output_tokens * PRICE_OUTPUT_PER_M
+            ) / 1_000_000
+            logger.info(
+                "Correction EE combinée | entrée=%s jetons | sortie=%s jetons | coût=%.4f $ | durée=%.1f s",
+                usage.input_tokens, usage.output_tokens, cost_usd, duration,
+            )
+
+            if response.stop_reason == "max_tokens":
+                raise Exception(
+                    "Réponse IA coupée par la limite de longueur. Réessayez dans un instant."
+                )
+
+            result = self._parse_response(response.content[0].text)
+            result["usage"] = {
+                "model": self.model_id,
+                "input_tokens": usage.input_tokens,
+                "output_tokens": usage.output_tokens,
+                "cost_usd": round(cost_usd, 4),
+                "duration_seconds": round(duration, 1),
+            }
+            return result
+
+        except Exception as e:
+            error_msg = str(e)
+            if "429" in error_msg or "rate_limit" in error_msg.lower():
+                raise Exception("Quota Claude dépassé. Veuillez réessayer dans quelques minutes.")
+            elif "401" in error_msg or "authentication" in error_msg.lower():
+                raise Exception("Clé API Claude invalide. Vérifiez votre configuration.")
+            else:
+                raise Exception(f"Erreur Claude API: {error_msg[:200]}")
         """Corriger les 3 tâches avec un prompt combiné."""
         try:
             response = await self.client.messages.create(

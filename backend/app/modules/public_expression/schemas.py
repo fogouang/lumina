@@ -252,10 +252,19 @@ class EECorrectionItem(BaseSchema):
     category: str | None = None
     task: str | int | None = None  # l'IA renvoie parfois 1 au lieu de "1"
 
-
+class EEUsage(BaseSchema):
+    """Consommation de la correction (visible en développement et par les admins)."""
+    model: str | None = None
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0
+    duration_seconds: float = 0
+    
 class EECombinedCorrectionResponse(BaseSchema):
     global_assessment: EEGlobalAssessment
     criteria_scores: EECriteriaScores
     task_feedbacks: dict[str, EETaskFeedback] = Field(default_factory=dict)
     corrections: list[EECorrectionItem] = Field(default_factory=list)
     suggestions: list[str] = Field(default_factory=list)
+    usage: EEUsage | None = None
+

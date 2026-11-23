@@ -42,6 +42,7 @@ export type { Body_upload_multiple_images_api_v1_upload_images_batch_post } from
 export type { Body_upload_student_audio_api_v1_upload_student_audio_post } from './models/Body_upload_student_audio_api_v1_upload_student_audio_post';
 export type { CreditPricingResponse } from './models/CreditPricingResponse';
 export type { CustomPricingResponse } from './models/CustomPricingResponse';
+export type { DashboardStats } from './models/DashboardStats';
 export type { EECombinationCreate } from './models/EECombinationCreate';
 export type { EECombinationResponse } from './models/EECombinationResponse';
 export type { EECombinationUpdate } from './models/EECombinationUpdate';
@@ -54,6 +55,7 @@ export type { EEModelAnswer } from './models/EEModelAnswer';
 export type { EENextLevel } from './models/EENextLevel';
 export type { EETaskFeedback } from './models/EETaskFeedback';
 export type { EETextNote } from './models/EETextNote';
+export type { EEUsage } from './models/EEUsage';
 export type { EOTask2Create } from './models/EOTask2Create';
 export type { EOTask2Response } from './models/EOTask2Response';
 export type { EOTask2Update } from './models/EOTask2Update';
@@ -164,6 +166,7 @@ export type { SuccessResponse_AuthResponse_ } from './models/SuccessResponse_Aut
 export type { SuccessResponse_BatchUploadResponse_ } from './models/SuccessResponse_BatchUploadResponse_';
 export type { SuccessResponse_CreditPricingResponse_ } from './models/SuccessResponse_CreditPricingResponse_';
 export type { SuccessResponse_CustomPricingResponse_ } from './models/SuccessResponse_CustomPricingResponse_';
+export type { SuccessResponse_DashboardStats_ } from './models/SuccessResponse_DashboardStats_';
 export type { SuccessResponse_dict_ } from './models/SuccessResponse_dict_';
 export type { SuccessResponse_EECombinationResponse_ } from './models/SuccessResponse_EECombinationResponse_';
 export type { SuccessResponse_EECombinedCorrectionResponse_ } from './models/SuccessResponse_EECombinedCorrectionResponse_';

@@ -508,41 +508,35 @@
                   </template>
                 </div>
 
-                <Textarea
-                  v-model="answers[currentTask.key]"
-                  :rows="11"
-                  fluid
-                  :aria-label="`Votre réponse, ${currentTask.label}`"
-                  :placeholder="`Rédigez votre ${currentTask.typeLabel.toLowerCase()} ici…`"
-                  class="rounded-none border-x-0 border-b-0 text-[0.9375rem] leading-relaxed"
-                  :disabled="!!combinedCorrection"
+                <!-- Tâche 1 : rédaction guidée -->
+                <EeTask1Writer
+                  v-show="activeTask === 0"
+                  ref="task1Writer"
+                  v-model="answers.task1"
+                  :instruction="combo.task1_instruction"
+                  :word-min="combo.task1_word_min"
+                  :word-max="combo.task1_word_max"
                 />
 
-                <div
-                  class="flex items-center justify-between gap-3 border-t border-line bg-card-2/50 px-5 py-2.5"
-                >
-                  <span
-                    class="font-mono text-xs font-semibold tabular-nums"
-                    :class="
-                      wordCountClass(
-                        wordCount(answers[currentTask.key]),
-                        currentTask.min,
-                        currentTask.max,
-                      )
-                    "
-                  >
-                    {{ wordCount(answers[currentTask.key]) }} /
-                    {{ currentTask.max }} mots
-                  </span>
-                  <span
-                    v-if="
-                      wordCount(answers[currentTask.key]) >= currentTask.min
-                    "
-                    class="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
-                  >
-                    <i class="pi pi-check-circle" /> Minimum atteint
-                  </span>
-                </div>
+                <!-- Tâche 2 : rédaction guidée -->
+                <EeTask2Writer
+                  v-show="activeTask === 1"
+                  ref="task2Writer"
+                  v-model="answers.task2"
+                  :instruction="combo.task2_instruction"
+                  :word-min="combo.task2_word_min"
+                  :word-max="combo.task2_word_max"
+                />
+
+                <!-- Tâche 3 : rédaction guidée -->
+                <EeTask3Writer
+                  v-show="activeTask === 2"
+                  ref="task3Writer"
+                  v-model="answers.task3"
+                  :documents="[combo.task3_document_1, combo.task3_document_2]"
+                  :word-min="combo.task3_word_min"
+                  :word-max="combo.task3_word_max"
+                />
               </section>
 
               <!-- Navigation mobile -->
@@ -748,6 +742,9 @@ const combo = ref<EECombinationResponse | null>(null);
 const simulating = ref(false);
 const submitting = ref(false);
 const activeTask = ref(0);
+const task1Writer = useTemplateRef("task1Writer");
+const task2Writer = useTemplateRef("task2Writer");
+const task3Writer = useTemplateRef("task3Writer");
 const { open: openBuyCredits } = useBuyCreditsDialog();
 
 const { load: loadProgress, markDone } = useEEProgress();
@@ -962,8 +959,8 @@ function wordCountClass(count: number, min: number, max: number): string {
 }
 
 function insertChar(ch: string) {
-  const key = tasks.value[activeTask.value]?.key;
-  if (key) answers[key] += ch;
+  const writers = [task1Writer.value, task2Writer.value, task3Writer.value];
+  writers[activeTask.value]?.insert(ch);
 }
 
 useHead({
