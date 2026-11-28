@@ -18,7 +18,7 @@
     <div class="rounded-card border border-line bg-card p-4 shadow-soft">
       <InputText
         v-model="search"
-        placeholder="Rechercher par nom, email ou numéro"
+        placeholder="Rechercher par nom, téléphone, email ou numéro"
         class="w-full sm:w-96"
       />
     </div>
@@ -72,7 +72,10 @@
           <template #body="{ data }">
             <p class="text-sm font-semibold text-ink">{{ data.nom_complet }}</p>
             <p class="text-xs text-muted">
-              {{ data.user_email }} · {{ data.telephone }}
+              {{ data.telephone
+              }}<template v-if="data.user_email">
+                · {{ data.user_email }}</template
+              >
             </p>
           </template>
         </Column>
@@ -195,8 +198,8 @@
                   option-value="id"
                   option-disabled="has_active_contract"
                   filter
-                  :filter-fields="['label', 'email']"
-                  filter-placeholder="Nom ou email"
+                  :filter-fields="['label', 'phone', 'email']"
+                  filter-placeholder="Nom, téléphone ou email"
                   placeholder="Choisir un utilisateur"
                   :loading="loadingUsers"
                   fluid
@@ -209,7 +212,7 @@
                           {{ option.label }}
                         </p>
                         <p class="truncate text-xs opacity-70">
-                          {{ option.email }}
+                          {{ option.phone || option.email }}
                         </p>
                       </div>
                       <span
@@ -427,7 +430,7 @@ interface ContractRow {
   numero: string;
   statut: "brouillon" | "signe" | "resilie";
   user_id: string;
-  user_email: string;
+  user_email: string | null;
   nom_complet: string;
   telephone: string;
   adresse: string;
@@ -447,7 +450,7 @@ interface UserItem {
   id: string;
   first_name: string | null;
   last_name: string | null;
-  email: string;
+  email: string | null;
   phone: string | null;
 }
 
@@ -475,7 +478,8 @@ const filtered = computed(() => {
   return contracts.value.filter(
     (c) =>
       c.nom_complet.toLowerCase().includes(q) ||
-      c.user_email.toLowerCase().includes(q) ||
+      (c.user_email ?? "").toLowerCase().includes(q) ||
+      c.telephone.toLowerCase().includes(q) ||
       c.numero.toLowerCase().includes(q),
   );
 });
@@ -526,7 +530,11 @@ const usersWithSignedContract = computed(
 const userOptions = computed(() =>
   users.value.map((u) => ({
     id: u.id,
-    label: `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.email,
+    label:
+      `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() ||
+      u.phone ||
+      u.email ||
+      "Sans nom",
     email: u.email,
     phone: u.phone,
     has_active_contract: usersWithSignedContract.value.has(u.id),
@@ -607,7 +615,7 @@ function openCreate() {
 function openEdit(c: ContractRow) {
   formError.value = null;
   editingId.value = c.id;
-  editingEmail.value = c.user_email;
+  editingEmail.value = c.user_email || c.telephone;
   form.value = {
     nom_complet: c.nom_complet,
     telephone: c.telephone,

@@ -45,10 +45,11 @@ class AmbassadorContractSignature(BaseSchema):
 
 
 class AmbassadorCandidate(BaseSchema):
-    """Utilisateur proposé dans la recherche lors de la création d'un contrat."""
+    """Utilisateur proposé dans la recherche lors de la création d'un contrat.
+    Les comptes se créent par téléphone : l'e-mail est facultatif."""
     id: uuid.UUID
     name: str
-    email: str
+    email: str | None = None
     phone: str | None
     has_active_contract: bool
 
@@ -58,7 +59,7 @@ class AmbassadorContractOut(BaseSchema):
     numero: str
     statut: str
     user_id: uuid.UUID
-    user_email: str
+    user_email: str | None = None  # facultatif : comptes créés par téléphone
     nom_complet: str
     telephone: str
     adresse: str
