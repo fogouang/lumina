@@ -218,7 +218,7 @@
 import type { ExamAttemptResponse } from "#shared/api/models/ExamAttemptResponse";
 import type { SuccessResponse_list_ExamAttemptResponse__ } from "#shared/api/models/SuccessResponse_list_ExamAttemptResponse__";
 import { site } from "~/config/site";
-import ExpressionEcriteHistory from "~/components/ExpressionEcritehistory.vue";
+import ExpressionEcriteHistory from "~/components/ExpressionEcriteHistory.vue";
 
 definePageMeta({ layout: "account", middleware: "auth" });
 
