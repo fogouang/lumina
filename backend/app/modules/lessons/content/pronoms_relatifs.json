@@ -1,0 +1,63 @@
+{
+  "notion": "pronoms_relatifs",
+  "family": "pronoms",
+  "free_preview": false,
+  "title": "Pronoms relatifs : qui, que, dont, où",
+  "duration_minutes": 5,
+  "rule": [
+    "« qui » remplace le sujet du verbe qui suit : « l'ami qui m'a aidé » (l'ami m'a aidé).",
+    "« que » remplace le COD : « le livre que je lis » (je lis le livre).",
+    "« dont » remplace un complément introduit par « de » : « le projet dont je parle » (je parle de ce projet). « où » remplace un lieu ou un moment : « la ville où j'habite », « le jour où je suis arrivé »."
+  ],
+  "examples": [
+    {
+      "wrong": "C'est l'ami que m'a aidé.",
+      "right": "C'est l'ami qui m'a aidé.",
+      "why": "Le pronom est le sujet de « a aidé » : qui."
+    },
+    {
+      "wrong": "Le projet que je vous parle est important.",
+      "right": "Le projet dont je vous parle est important.",
+      "why": "On parle de quelque chose : dont."
+    },
+    {
+      "wrong": "Le jour que je suis arrivé, il pleuvait.",
+      "right": "Le jour où je suis arrivé, il pleuvait.",
+      "why": "Il s'agit d'un moment : où."
+    }
+  ],
+  "trap": "« dont » contient déjà « de » : on n'écrit pas « le projet dont je parle de lui ».",
+  "tip": "Refaites la phrase sans pronom : « je parle DE ce projet » donne dont ; « je lis CE livre » donne que ; « CET ami m'a aidé » donne qui.",
+  "exercises": [
+    {
+      "question": "La femme ___ habite à côté est infirmière.",
+      "options": ["qui", "que", "dont"],
+      "answer": 0,
+      "explanation": "Le pronom est le sujet de « habite » : qui."
+    },
+    {
+      "question": "Le film ___ j'ai vu hier était passionnant.",
+      "options": ["qui", "que", "où"],
+      "answer": 1,
+      "explanation": "J'ai vu le film : COD, donc que."
+    },
+    {
+      "question": "C'est un sujet ___ on parle beaucoup.",
+      "options": ["que", "dont", "où"],
+      "answer": 1,
+      "explanation": "On parle de ce sujet : dont."
+    },
+    {
+      "question": "La ville ___ je suis né est très calme.",
+      "options": ["où", "que", "dont"],
+      "answer": 0,
+      "explanation": "Il s'agit d'un lieu : où."
+    },
+    {
+      "question": "Les amis ___ je t'ai présentés viennent du Canada.",
+      "options": ["qui", "que", "dont"],
+      "answer": 1,
+      "explanation": "Je t'ai présenté les amis : COD, donc que."
+    }
+  ]
+}

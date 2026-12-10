@@ -86,6 +86,11 @@ export const accountSections: NavSection[] = [
         icon: "pi pi-compass",
       },
       {
+        label: "Remise à niveau",
+        to: "/mon-compte/remise-a-niveau",
+        icon: "pi pi-graduation-cap",
+      },
+      {
         label: "Mes tentatives",
         to: "/mon-compte/tentatives",
         icon: "pi pi-list",

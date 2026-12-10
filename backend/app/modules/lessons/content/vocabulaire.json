@@ -1,0 +1,63 @@
+{
+  "notion": "vocabulaire",
+  "family": "style",
+  "free_preview": false,
+  "title": "Choisir le mot juste",
+  "duration_minutes": 4,
+  "rule": [
+    "Évitez les mots trop vagues (« chose », « truc », « faire », « bien ») : remplacez-les par un mot précis. « Faire un gâteau » devient « préparer un gâteau », « une bonne chose » devient « un avantage ».",
+    "Attention aux faux amis anglais : « actuellement » veut dire « en ce moment » (pas « en fait ») ; une demande d'emploi est une « candidature » (pas une « application ») ; encourager une équipe se dit « soutenir » (« supporter » veut dire « endurer »).",
+    "Adaptez le niveau de langue : à l'écrit de l'examen, évitez « super », « genre », « grave », « boulot » ; préférez « excellent », « par exemple », « très », « travail »."
+  ],
+  "examples": [
+    {
+      "wrong": "J'ai fait une application pour ce poste.",
+      "right": "J'ai envoyé ma candidature pour ce poste.",
+      "why": "Une demande d'emploi est une candidature."
+    },
+    {
+      "wrong": "Actuellement, je ne suis pas d'accord avec lui.",
+      "right": "En fait, je ne suis pas d'accord avec lui.",
+      "why": "« Actuellement » signifie « en ce moment » : pour dire « en réalité », on écrit « en fait »."
+    },
+    {
+      "wrong": "La fête était super, c'était grave bien.",
+      "right": "La fête était excellente, l'ambiance était formidable.",
+      "why": "« Super » et « grave » sont familiers : à l'écrit, on choisit un registre soigné."
+    }
+  ],
+  "trap": "Les faux amis anglais ressemblent au mot juste mais n'ont pas le même sens : actuellement, éventuellement, supporter, application.",
+  "tip": "Chaque fois que vous écrivez « faire », « chose » ou « bien », cherchez un verbe ou un nom plus précis : c'est un point facile à gagner en vocabulaire.",
+  "exercises": [
+    {
+      "question": "Vous encouragez l'équipe nationale. Quelle phrase est correcte ?",
+      "options": ["Je supporte l'équipe nationale.", "Je soutiens l'équipe nationale."],
+      "answer": 1,
+      "explanation": "Encourager se dit « soutenir » ; « supporter » veut dire « endurer »."
+    },
+    {
+      "question": "Vous postulez à un emploi. Vous envoyez votre ___.",
+      "options": ["application", "candidature"],
+      "answer": 1,
+      "explanation": "Une demande d'emploi est une candidature."
+    },
+    {
+      "question": "Quel verbe est le plus précis : « ___ un rapport pour mon directeur » ?",
+      "options": ["Rédiger", "Fabriquer", "Effectuer"],
+      "answer": 0,
+      "explanation": "On rédige un rapport."
+    },
+    {
+      "question": "Quelle phrase convient à l'écrit de l'examen ?",
+      "options": ["Mon boulot est fatigant.", "Mon travail est fatigant."],
+      "answer": 1,
+      "explanation": "« Boulot » est familier : on écrit « travail »."
+    },
+    {
+      "question": "« En ce moment, je vis à Douala. » Quel mot peut remplacer « en ce moment » ?",
+      "options": ["Actuellement", "Éventuellement", "En fait"],
+      "answer": 0,
+      "explanation": "« Actuellement » signifie « en ce moment »."
+    }
+  ]
+}

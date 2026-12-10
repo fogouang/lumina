@@ -1,0 +1,63 @@
+{
+  "notion": "subjonctif",
+  "family": "verbes",
+  "free_preview": false,
+  "title": "Le subjonctif",
+  "duration_minutes": 5,
+  "rule": [
+    "Le subjonctif s'emploie après une expression de volonté, de souhait, d'obligation, de sentiment ou de but : « je veux que », « il faut que », « je souhaite que », « bien que », « pour que », « avant que », « à condition que ».",
+    "Formation : prenez le radical de « ils » au présent et ajoutez -e, -es, -e, -ions, -iez, -ent. Ils parlent → que je parle ; ils finissent → que je finisse.",
+    "Irréguliers fréquents : être (que je sois), avoir (que j'aie), faire (que je fasse), aller (que j'aille), pouvoir (que je puisse), savoir (que je sache)."
+  ],
+  "examples": [
+    {
+      "wrong": "Je veux qu'il est surpris.",
+      "right": "Je veux qu'il soit surpris.",
+      "why": "Après « je veux que », on emploie le subjonctif : soit."
+    },
+    {
+      "wrong": "Bien que ces vols sont économiques, ils sont inconfortables.",
+      "right": "Bien que ces vols soient économiques, ils sont inconfortables.",
+      "why": "« Bien que » est toujours suivi du subjonctif : soient."
+    },
+    {
+      "wrong": "Il faut que tu viens avant midi.",
+      "right": "Il faut que tu viennes avant midi.",
+      "why": "Après « il faut que », subjonctif : que tu viennes."
+    }
+  ],
+  "trap": "« Je pense que » et « après que » ne sont pas suivis du subjonctif : « je pense qu'il viendra », « après qu'il est parti ».",
+  "tip": "Remplacez le verbe par « faire » : si vous entendez « qu'il fasse », il faut le subjonctif.",
+  "exercises": [
+    {
+      "question": "Il faut que vous ___ avant 18 heures.",
+      "options": ["arrivez", "arriviez", "arriverez"],
+      "answer": 1,
+      "explanation": "Après « il faut que », subjonctif : que vous arriviez."
+    },
+    {
+      "question": "Je souhaite que tu ___ ton examen.",
+      "options": ["réussis", "réussisses", "réussiras"],
+      "answer": 1,
+      "explanation": "Après « je souhaite que », subjonctif : que tu réussisses."
+    },
+    {
+      "question": "Bien qu'il ___ tard, nous continuons.",
+      "options": ["est", "soit", "sera"],
+      "answer": 1,
+      "explanation": "« Bien que » est suivi du subjonctif : soit."
+    },
+    {
+      "question": "Je pense qu'elle ___ raison.",
+      "options": ["a", "ait", "aie"],
+      "answer": 0,
+      "explanation": "« Je pense que » à la forme affirmative est suivi de l'indicatif : a."
+    },
+    {
+      "question": "Je t'explique la règle pour que tu la ___.",
+      "options": ["comprends", "comprennes", "comprendras"],
+      "answer": 1,
+      "explanation": "« Pour que » exprime un but : subjonctif, que tu comprennes."
+    }
+  ]
+}

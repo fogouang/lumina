@@ -27,6 +27,7 @@ from app.modules.expression_orale.controller import router as expression_orale_r
 from app.modules.referrals.controller import router as referrals_router
 from app.modules.ambassador_contracts.controller import router as ambassador_contracts_router
 from app.modules.activity.controller import router as activity_router
+from app.modules.lessons.controller import router as lessons_router
 
 
 
@@ -57,3 +58,4 @@ api_router.include_router(expression_orale_router)
 api_router.include_router(referrals_router)
 api_router.include_router(ambassador_contracts_router)
 api_router.include_router(activity_router)
+api_router.include_router(lessons_router)

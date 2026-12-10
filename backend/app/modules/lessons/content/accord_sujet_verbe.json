@@ -1,0 +1,63 @@
+{
+  "notion": "accord_sujet_verbe",
+  "family": "accords",
+  "free_preview": true,
+  "title": "Accord du verbe avec son sujet",
+  "duration_minutes": 4,
+  "rule": [
+    "Le verbe s'accorde avec son sujet en personne et en nombre : « il parle », « ils parlent ».",
+    "Pour trouver le sujet, posez la question « qui est-ce qui ? » ou « qu'est-ce qui ? » devant le verbe.",
+    "Attention aux sujets éloignés du verbe : c'est le sujet qui commande, pas le mot placé juste avant le verbe."
+  ],
+  "examples": [
+    {
+      "wrong": "Les gens cherchait une place.",
+      "right": "Les gens cherchaient une place.",
+      "why": "Qui est-ce qui cherchait ? « Les gens » : pluriel, donc -aient."
+    },
+    {
+      "wrong": "Les musiciens était talentueux.",
+      "right": "Les musiciens étaient talentueux.",
+      "why": "Le sujet « les musiciens » est au pluriel : étaient."
+    },
+    {
+      "wrong": "Le nombre de participants augmentent chaque année.",
+      "right": "Le nombre de participants augmente chaque année.",
+      "why": "Le sujet est « le nombre » (singulier), pas « participants »."
+    }
+  ],
+  "trap": "« Tout le monde », « la famille », « chacun » sont des sujets singuliers : « tout le monde est venu », « chacun doit participer ».",
+  "tip": "Remplacez le sujet par « il » ou « ils » : vous entendrez plus facilement la bonne forme.",
+  "exercises": [
+    {
+      "question": "Mes parents ___ à Douala depuis dix ans.",
+      "options": ["habite", "habitent", "habites"],
+      "answer": 1,
+      "explanation": "Le sujet « mes parents » est au pluriel (ils) : habitent."
+    },
+    {
+      "question": "Tout le monde ___ content de la fête.",
+      "options": ["était", "étaient", "étais"],
+      "answer": 0,
+      "explanation": "« Tout le monde » est un sujet singulier : était."
+    },
+    {
+      "question": "Chacun ___ apporter un dessert.",
+      "options": ["doivent", "doit", "dois"],
+      "answer": 1,
+      "explanation": "« Chacun » est singulier : doit."
+    },
+    {
+      "question": "Les enfants que j'ai rencontrés ___ très polis.",
+      "options": ["était", "étaient", "étais"],
+      "answer": 1,
+      "explanation": "Le sujet de « étaient » est « les enfants », pas « j' »."
+    },
+    {
+      "question": "Le groupe d'étudiants ___ au musée samedi.",
+      "options": ["va", "vont", "vas"],
+      "answer": 0,
+      "explanation": "Le sujet est « le groupe » (singulier) : va."
+    }
+  ]
+}

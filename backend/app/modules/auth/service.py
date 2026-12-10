@@ -22,7 +22,7 @@ from app.modules.referrals.service import ReferralService
 from app.modules.subscriptions.models import Subscription
 from app.modules.users.models import User
 from app.modules.users.phone import normalize_phone
-from app.shared.enums import UserRole
+from app.shared.enums import UserRole,AcquisitionSource
 from app.shared.exceptions.http import BadRequestException, UnauthorizedException
 from app.shared.security.jwt import create_access_token, decode_access_token
 from app.shared.security.password import hash_password, verify_password
@@ -61,7 +61,10 @@ class AuthService:
             last_name=data.last_name,
             phone=data.phone,
             role=UserRole.STUDENT,
-            is_active=True
+            is_active=True,
+            # Venu par un lien de parrainage sans répondre : on le compte côté ambassadeur
+            acquisition_source=data.acquisition_source
+            or (AcquisitionSource.AMBASSADEUR if referrer is not None else None),
         )
 
         self.db.add(user)

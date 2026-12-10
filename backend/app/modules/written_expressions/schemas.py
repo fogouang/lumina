@@ -76,8 +76,10 @@ class ManualCorrectionResponse(BaseSchema):
 class WrittenAttemptHistoryItem(BaseSchema):
     attempt_id: UUID
     series_id: UUID | None
-    overall_score: float
-    cecrl_level: str
+    overall_score: float | None = None  # None : en attente de correction
+    cecrl_level: str | None = None
+    source: str = "simulator"  # simulator | series
+    series_number: int | None = None
     created_at: datetime
  
  

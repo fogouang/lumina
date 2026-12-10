@@ -1,0 +1,63 @@
+{
+  "notion": "articles",
+  "family": "petits_mots",
+  "free_preview": false,
+  "title": "Articles et partitifs : le, un, du, de",
+  "duration_minutes": 4,
+  "rule": [
+    "Article défini (le, la, les) pour une chose précise ou générale : « j'aime le café ». Article indéfini (un, une, des) pour une chose non précisée : « j'ai acheté un livre ».",
+    "Partitif (du, de la, de l') pour une quantité qu'on ne compte pas : « je bois du café », « il faut de la patience ».",
+    "Après une négation et après une expression de quantité, on emploie « de » : « je n'ai pas de voiture », « beaucoup de gens ». Devant un adjectif au pluriel placé avant le nom, « des » devient « de » : « de bonnes affaires »."
+  ],
+  "examples": [
+    {
+      "wrong": "Je n'ai pas des enfants.",
+      "right": "Je n'ai pas d'enfants.",
+      "why": "Après une négation : de (ou d' devant une voyelle)."
+    },
+    {
+      "wrong": "Les gens cherchaient des bonnes affaires.",
+      "right": "Les gens cherchaient de bonnes affaires.",
+      "why": "Devant un adjectif au pluriel placé avant le nom : de."
+    },
+    {
+      "wrong": "Il y a beaucoup des touristes.",
+      "right": "Il y a beaucoup de touristes.",
+      "why": "Après « beaucoup » : de."
+    }
+  ],
+  "trap": "Après aimer, adorer ou détester, on emploie l'article défini : « j'aime le chocolat », pas « j'aime du chocolat ».",
+  "tip": "Après « pas », « beaucoup », « peu » ou « trop », un seul réflexe : de.",
+  "exercises": [
+    {
+      "question": "Je n'ai pas ___ voiture.",
+      "options": ["une", "de", "la"],
+      "answer": 1,
+      "explanation": "Après une négation : de."
+    },
+    {
+      "question": "Il y avait beaucoup ___ monde.",
+      "options": ["de", "du", "des"],
+      "answer": 0,
+      "explanation": "Après « beaucoup » : de."
+    },
+    {
+      "question": "Au petit-déjeuner, je bois ___ thé.",
+      "options": ["le", "du", "de"],
+      "answer": 1,
+      "explanation": "Une quantité qu'on ne compte pas : partitif, du thé."
+    },
+    {
+      "question": "J'adore ___ musique africaine.",
+      "options": ["la", "de la", "de"],
+      "answer": 0,
+      "explanation": "Après « adorer » : article défini, la musique."
+    },
+    {
+      "question": "Nous avons fait ___ belles rencontres.",
+      "options": ["des", "de", "les"],
+      "answer": 1,
+      "explanation": "Devant un adjectif au pluriel placé avant le nom : de."
+    }
+  ]
+}

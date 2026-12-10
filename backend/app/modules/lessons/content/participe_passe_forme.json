@@ -1,0 +1,63 @@
+{
+  "notion": "participe_passe_forme",
+  "family": "verbes",
+  "free_preview": true,
+  "title": "Forme du participe passé",
+  "duration_minutes": 4,
+  "rule": [
+    "Après un auxiliaire (avoir ou être), le verbe se met au participe passé, jamais à l'infinitif : « j'ai mangé », pas « j'ai manger ».",
+    "Les verbes en -er font leur participe passé en -é : parler → parlé, aller → allé.",
+    "Les autres verbes ont souvent un participe en -i, -is, -it, -u ou -ert : finir → fini, prendre → pris, écrire → écrit, vendre → vendu, ouvrir → ouvert."
+  ],
+  "examples": [
+    {
+      "wrong": "Je suis aller au marché.",
+      "right": "Je suis allé au marché.",
+      "why": "Après l'auxiliaire être, le verbe aller se met au participe passé : allé."
+    },
+    {
+      "wrong": "Nous avons participer à la fête.",
+      "right": "Nous avons participé à la fête.",
+      "why": "Après l'auxiliaire avoir, on écrit le participe passé : participé."
+    },
+    {
+      "wrong": "J'ai vendre mon vélo.",
+      "right": "J'ai vendu mon vélo.",
+      "why": "Vendre est un verbe en -re : son participe passé est vendu."
+    }
+  ],
+  "trap": "« -é » et « -er » se prononcent de la même façon : c'est l'oreille qui vous trompe, pas la règle.",
+  "tip": "Remplacez le verbe par « vendre » : si vous diriez « vendu », écrivez le participe (-é) ; si vous diriez « vendre », écrivez l'infinitif (-er). « J'ai mangé » (j'ai vendu), « je vais manger » (je vais vendre).",
+  "exercises": [
+    {
+      "question": "Hier, nous avons ___ nos grands-parents.",
+      "options": ["visiter", "visité", "visitez"],
+      "answer": 1,
+      "explanation": "Après l'auxiliaire avoir, on met le participe passé : visité."
+    },
+    {
+      "question": "Je vais ___ une lettre à mon ami.",
+      "options": ["envoyer", "envoyé", "envoyez"],
+      "answer": 0,
+      "explanation": "Après « je vais », le verbe reste à l'infinitif (on dirait « je vais vendre ») : envoyer."
+    },
+    {
+      "question": "Elle a ___ le train de 8 heures.",
+      "options": ["prendre", "prendu", "pris"],
+      "answer": 2,
+      "explanation": "Le participe passé de prendre est pris."
+    },
+    {
+      "question": "Ils ont ___ toute la nuit.",
+      "options": ["dormir", "dormi", "dormis"],
+      "answer": 1,
+      "explanation": "Le participe passé de dormir est dormi, et il ne s'accorde pas avec le sujet après avoir."
+    },
+    {
+      "question": "Le magasin a ___ ses portes à 9 heures.",
+      "options": ["ouvri", "ouvert", "ouvrir"],
+      "answer": 1,
+      "explanation": "Le participe passé d'ouvrir est ouvert."
+    }
+  ]
+}

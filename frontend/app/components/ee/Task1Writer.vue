@@ -466,15 +466,14 @@ function detectSupport(instruction: string): string {
 function detectRegister(instruction: string): "tu" | "vous" {
   const s = instruction.toLowerCase();
   // Le destinataire suit en général « écrivez… à / au / aux »
-  const match = s.match(
-    /(?:écrivez|rédigez|envoyez|laissez|répondez)[^.]*?\b(?:à|au|aux)\s+([^.,;:!?]+)/,
-  );
+  const match = s.match(/(?:écrivez|rédigez|envoyez|laissez|répondez)[^.]*?\b(?:à|au|aux)\s+([^.,;:!?]+)/);
   const target = match?.[1] ?? s;
-  const formal =
-    /cette personne|propriétaire|directeur|directrice|service|professeur|responsable|agence|entreprise|mairie|client|voisin|inconnu|madame|monsieur/;
-  const familiar =
-    /\bami|amie|copain|copine|cousin|frère|sœur|soeur|famille|parents|collègue|camarade/;
+  const formal = /cette personne|propriétaire|directeur|directrice|service|professeur|responsable|agence|entreprise|mairie|client|voisin|inconnu|madame|monsieur/;
+  // Plusieurs destinataires : « vous » même entre proches
+  const plural = /\b(vos|tes|des|les)\s|\bamis\b|amies|collègues|membres|groupe|tout le monde|famille/;
+  const familiar = /\bami|amie|copain|copine|cousin|frère|sœur|soeur|parents|collègue|camarade/;
   if (formal.test(target)) return "vous";
+  if (plural.test(target)) return "vous";
   if (familiar.test(target)) return "tu";
   return "vous";
 }

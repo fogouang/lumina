@@ -249,6 +249,7 @@ class EECorrectionItem(BaseSchema):
     error: str  # passage exact du texte du candidat
     correction: str
     explanation: str = ""
+    notion: str | None = None  # identifiant de GRAMMAR_NOTIONS (prompts.py)
     category: str | None = None
     task: str | int | None = None  # l'IA renvoie parfois 1 au lieu de "1"
 
@@ -268,3 +269,12 @@ class EECombinedCorrectionResponse(BaseSchema):
     suggestions: list[str] = Field(default_factory=list)
     usage: EEUsage | None = None
 
+class EEHistoryDetail(BaseSchema):
+    """Une copie d'EE passée, avec sa correction, pour la rouvrir depuis l'historique."""
+    source: str  # simulator | series
+    series_number: int | None = None
+    created_at: datetime
+    texts: list[str]  # copies du candidat, tâches 1 à 3
+    subjects: list[str]  # consignes des tâches 1 à 3
+    documents: list[str] = Field(default_factory=list)  # tâche 3
+    correction: EECombinedCorrectionResponse | None = None  # None : en attente de correction

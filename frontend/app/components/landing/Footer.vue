@@ -4,6 +4,8 @@ import { mainNav } from "~/config/navigation";
 
 const epreuves = mainNav.filter((link) => link.to !== "/");
 const year = new Date().getFullYear();
+// Un réseau sans vraie adresse (href vide ou "#") n'est pas affiché
+const socials = site.socials.filter((s) => s.href && s.href !== "#");
 </script>
 
 <template>
@@ -14,17 +16,31 @@ const year = new Date().getFullYear();
       >
         <!-- Marque -->
         <div class="space-y-5">
-          <NuxtLink to="/" class="flex items-center gap-3">
-            <span class="font-heading text-lg font-bold  text-primary">{{
-              site.name
-            }}</span>
+          <NuxtLink to="/" class="inline-flex" :aria-label="`${site.name}, accueil`">
+            <!-- Logo bleu en mode clair, logo blanc en mode sombre -->
+            <img
+              src="/site/logo-ocanada-horizontal.svg"
+              :alt="site.name"
+              width="190"
+              height="36"
+              loading="lazy"
+              class="h-9 w-auto dark:hidden"
+            />
+            <img
+              src="/site/logo-ocanada-horizontal-blanc.svg"
+              :alt="site.name"
+              width="190"
+              height="36"
+              loading="lazy"
+              class="hidden h-9 w-auto dark:block"
+            />
           </NuxtLink>
           <p class="max-w-xs text-sm leading-relaxed text-muted">
             {{ site.description }}
           </p>
           <div class="flex gap-2">
             <a
-              v-for="social in site.socials"
+              v-for="social in socials"
               :key="social.label"
               :href="social.href"
               :aria-label="social.label"
@@ -116,7 +132,6 @@ const year = new Date().getFullYear();
           © {{ year }} {{ site.name }}. Tous droits réservés.
           <span class="mx-1.5">·</span>
           Un produit de
-
           <a
             :href="site.company.url"
             target="_blank"
@@ -127,12 +142,12 @@ const year = new Date().getFullYear();
           </a>
         </p>
         <div class="flex gap-6">
-          <a href="/politique-confidentialite" class="hover:text-primary"
-            >Mentions légales</a
-          >
-          <a href="/condition-remboursement" class="hover:text-primary"
-            >Confidentialité</a
-          >
+          <NuxtLink to="/conditions-generales" class="hover:text-primary">
+            Conditions générales
+          </NuxtLink>
+          <NuxtLink to="/politique-confidentialite" class="hover:text-primary">
+            Confidentialité
+          </NuxtLink>
         </div>
       </div>
     </div>

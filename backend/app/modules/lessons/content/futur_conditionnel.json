@@ -1,0 +1,63 @@
+{
+  "notion": "futur_conditionnel",
+  "family": "verbes",
+  "free_preview": false,
+  "title": "Futur ou conditionnel",
+  "duration_minutes": 5,
+  "rule": [
+    "Le futur annonce une action certaine : « je viendrai samedi ». Terminaisons : -ai, -as, -a, -ons, -ez, -ont.",
+    "Le conditionnel exprime un souhait, une demande polie, un conseil ou une hypothèse : « j'aimerais », « pourriez-vous », « je vous conseillerais ». Terminaisons : -ais, -ais, -ait, -ions, -iez, -aient.",
+    "Avec « si » suivi de l'imparfait, on emploie le conditionnel : « si j'avais le temps, je viendrais ». Avec « si » suivi du présent, on emploie le futur : « si j'ai le temps, je viendrai »."
+  ],
+  "examples": [
+    {
+      "wrong": "J'aimerai que vous m'aidiez.",
+      "right": "J'aimerais que vous m'aidiez.",
+      "why": "C'est un souhait poli : conditionnel, avec -ais."
+    },
+    {
+      "wrong": "Je serai contente si vous pouviez répondre.",
+      "right": "Je serais contente si vous pouviez répondre.",
+      "why": "« Si » suivi de l'imparfait (pouviez) entraîne le conditionnel (serais)."
+    },
+    {
+      "wrong": "À votre place, je réserverai à l'avance.",
+      "right": "À votre place, je réserverais à l'avance.",
+      "why": "« À votre place » introduit un conseil : conditionnel."
+    }
+  ],
+  "trap": "À la première personne, « -ai » (futur) et « -ais » (conditionnel) se prononcent presque pareil : c'est le sens qui décide.",
+  "tip": "Remplacez « je » par « nous » : « nous aimerons » (futur) ou « nous aimerions » (conditionnel). Là, la différence s'entend.",
+  "exercises": [
+    {
+      "question": "Je ___ vous poser une question, si vous le permettez.",
+      "options": ["voudrai", "voudrais"],
+      "answer": 1,
+      "explanation": "Un souhait poli : conditionnel, voudrais."
+    },
+    {
+      "question": "Demain, je ___ à la gare à 8 heures.",
+      "options": ["serai", "serais"],
+      "answer": 0,
+      "explanation": "Une action prévue et certaine : futur, serai."
+    },
+    {
+      "question": "Si j'avais plus de temps, je ___ le français tous les jours.",
+      "options": ["pratiquerai", "pratiquerais"],
+      "answer": 1,
+      "explanation": "« Si » suivi de l'imparfait (avais) : conditionnel."
+    },
+    {
+      "question": "Si tu viens samedi, nous ___ au restaurant.",
+      "options": ["irons", "irions"],
+      "answer": 0,
+      "explanation": "« Si » suivi du présent (viens) : futur."
+    },
+    {
+      "question": "À votre place, je ___ un billet à l'avance.",
+      "options": ["prendrai", "prendrais"],
+      "answer": 1,
+      "explanation": "Un conseil : conditionnel, prendrais."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "notion": "passe_compose_auxiliaire",
+  "family": "verbes",
+  "free_preview": false,
+  "title": "Passé composé : être ou avoir ?",
+  "duration_minutes": 4,
+  "rule": [
+    "La plupart des verbes se conjuguent avec avoir : « j'ai mangé », « nous avons visité ».",
+    "Se conjuguent avec être : aller, venir, arriver, partir, entrer, sortir, monter, descendre, naître, mourir, rester, tomber, devenir, retourner, et leurs composés (revenir, rentrer…).",
+    "Tous les verbes pronominaux se conjuguent avec être : « je me suis levé », « nous nous sommes amusés »."
+  ],
+  "examples": [
+    {
+      "wrong": "J'ai allé au marché.",
+      "right": "Je suis allé au marché.",
+      "why": "Aller se conjugue avec être."
+    },
+    {
+      "wrong": "Nous avons arrivés en retard.",
+      "right": "Nous sommes arrivés en retard.",
+      "why": "Arriver se conjugue avec être, et le participe s'accorde avec « nous »."
+    },
+    {
+      "wrong": "Je me ai reposé tout l'après-midi.",
+      "right": "Je me suis reposé tout l'après-midi.",
+      "why": "Se reposer est pronominal : auxiliaire être."
+    }
+  ],
+  "trap": "Monter, descendre, sortir et rentrer prennent avoir quand ils ont un COD : « je suis sorti », mais « j'ai sorti la poubelle ».",
+  "tip": "Pensez à une maison : on y arrive, on y entre, on monte, on descend, on reste, on sort, on part, on tombe, on y naît, on y meurt. Tous ces verbes prennent être.",
+  "exercises": [
+    {
+      "question": "Hier, nous ___ au cinéma.",
+      "options": ["avons allé", "sommes allés", "sommes allé"],
+      "answer": 1,
+      "explanation": "Aller prend être, et le participe s'accorde avec « nous » : sommes allés."
+    },
+    {
+      "question": "Elle ___ un gâteau pour la fête.",
+      "options": ["a préparé", "est préparée", "est préparé"],
+      "answer": 0,
+      "explanation": "Préparer se conjugue avec avoir : a préparé."
+    },
+    {
+      "question": "Je ___ très tôt ce matin.",
+      "options": ["me suis réveillé", "m'ai réveillé", "ai réveillé"],
+      "answer": 0,
+      "explanation": "Se réveiller est pronominal : auxiliaire être."
+    },
+    {
+      "question": "Ils ___ à Douala la semaine dernière.",
+      "options": ["ont venu", "sont venus", "sont venu"],
+      "answer": 1,
+      "explanation": "Venir prend être, accord avec « ils » : sont venus."
+    },
+    {
+      "question": "J'___ les valises de la voiture.",
+      "options": ["suis sorti", "ai sorti"],
+      "answer": 1,
+      "explanation": "Avec un COD (les valises), sortir se conjugue avec avoir."
+    }
+  ]
+}

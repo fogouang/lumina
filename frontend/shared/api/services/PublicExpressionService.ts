@@ -15,6 +15,7 @@ import type { SimulatorCorrectionRequest } from '../models/SimulatorCorrectionRe
 import type { SuccessResponse_dict_ } from '../models/SuccessResponse_dict_';
 import type { SuccessResponse_EECombinationResponse_ } from '../models/SuccessResponse_EECombinationResponse_';
 import type { SuccessResponse_EECombinedCorrectionResponse_ } from '../models/SuccessResponse_EECombinedCorrectionResponse_';
+import type { SuccessResponse_EEHistoryDetail_ } from '../models/SuccessResponse_EEHistoryDetail_';
 import type { SuccessResponse_EOTask2Response_ } from '../models/SuccessResponse_EOTask2Response_';
 import type { SuccessResponse_EOTask3Response_ } from '../models/SuccessResponse_EOTask3Response_';
 import type { SuccessResponse_list_EECombinationResponse__ } from '../models/SuccessResponse_list_EECombinationResponse__';
@@ -142,6 +143,63 @@ export class PublicExpressionService {
             url: '/api/v1/public-expressions/sessions/{session_id}',
             path: {
                 'session_id': sessionId,
+            },
+            cookies: {
+                'access_token': accessToken,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Historique Expression Écrite (simulateur et séries)
+     * Toutes les EE de l'élève : simulateur et séries, de la plus récente à la plus ancienne.
+     * @param limit
+     * @param offset
+     * @param accessToken
+     * @returns SuccessResponse_WrittenAttemptHistoryListResponse_ Successful Response
+     * @throws ApiError
+     */
+    public static getWrittenExpressionHistoryApiV1PublicExpressionsEeHistoryGet(
+        limit: number = 20,
+        offset?: number,
+        accessToken?: (string | null),
+    ): CancelablePromise<SuccessResponse_WrittenAttemptHistoryListResponse_> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/public-expressions/ee/history',
+            cookies: {
+                'access_token': accessToken,
+            },
+            query: {
+                'limit': limit,
+                'offset': offset,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Rouvrir une copie d'EE passée (simulateur ou série)
+     * @param source
+     * @param attemptId
+     * @param accessToken
+     * @returns SuccessResponse_EEHistoryDetail_ Successful Response
+     * @throws ApiError
+     */
+    public static getWrittenExpressionDetailApiV1PublicExpressionsEeHistorySourceAttemptIdGet(
+        source: string,
+        attemptId: string,
+        accessToken?: (string | null),
+    ): CancelablePromise<SuccessResponse_EEHistoryDetail_> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/public-expressions/ee/history/{source}/{attempt_id}',
+            path: {
+                'source': source,
+                'attempt_id': attemptId,
             },
             cookies: {
                 'access_token': accessToken,
@@ -538,34 +596,6 @@ export class PublicExpressionService {
             },
             body: requestBody,
             mediaType: 'application/json',
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Historique des tentatives Expression Écrite (simulateur public)
-     * @param limit
-     * @param offset
-     * @param accessToken
-     * @returns SuccessResponse_WrittenAttemptHistoryListResponse_ Successful Response
-     * @throws ApiError
-     */
-    public static getWrittenExpressionHistoryApiV1PublicExpressionsEeHistoryGet(
-        limit: number = 20,
-        offset?: number,
-        accessToken?: (string | null),
-    ): CancelablePromise<SuccessResponse_WrittenAttemptHistoryListResponse_> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/public-expressions/ee/history',
-            cookies: {
-                'access_token': accessToken,
-            },
-            query: {
-                'limit': limit,
-                'offset': offset,
-            },
             errors: {
                 422: `Validation Error`,
             },

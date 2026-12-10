@@ -48,6 +48,7 @@ from app.modules.promo_codes.models import PromoCode
 from app.modules.referrals.models import ReferralEarning, AmbassadorRemittance  
 from app.modules.ambassador_contracts.models import AmbassadorContract  # noqa: F401
 from app.modules.ai_usage.models import AIUsageLog  # noqa: F401
+from app.modules.lessons.models import LessonProgress  # noqa: F401
 
 settings = get_settings()
 

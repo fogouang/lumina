@@ -321,6 +321,9 @@ import type { PlanListResponse } from "#shared/api/models/PlanListResponse";
 import type { SuccessResponse_list_PlanListResponse__ } from "#shared/api/models/SuccessResponse_list_PlanListResponse__";
 import { PlanType } from "#shared/api/models/PlanType";
 import { site } from "~/config/site";
+import { pageSeo } from "~/data/seo";
+import { usePageSeo } from "~/composables/usePageSeo";
+import { useJsonLd } from "~/composables/useJsonLd";
 
 definePageMeta({ navbarOverlay: true });
 
@@ -486,5 +489,22 @@ const faqs = [
   },
 ];
 
-useHead({ title: `Tarifs | ${site.name}` });
+usePageSeo(pageSeo.tarifs);
+
+const siteConfigForLd = useSiteConfig();
+useJsonLd("product", {
+  "@type": "Product",
+  name: `${site.name} Essentiel`,
+  description:
+    "Préparation complète au TCF Canada : 4 épreuves, examinateur oral en direct, correction IA qui explique chaque faute et mini-cours de remise à niveau.",
+  brand: { "@type": "Brand", name: site.name },
+  image: `${siteConfigForLd.url.replace(/\/$/, "")}/images/og-ocanada.jpg`,
+  offers: {
+    "@type": "Offer",
+    price: 15000,
+    priceCurrency: "XAF",
+    availability: "https://schema.org/InStock",
+    url: `${siteConfigForLd.url.replace(/\/$/, "")}/tarifs`,
+  },
+});
 </script>

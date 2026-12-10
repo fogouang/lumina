@@ -1,37 +1,22 @@
 <script setup lang="ts">
-import { site } from "~/config/site";
+import { useJsonLd } from "~/composables/useJsonLd";
+import { homeFaqs as faqs } from "~/data/faq";
 
-const faqs = [
-  {
-    q: "Les tests sont-ils similaires à l'examen réel ?",
-    a: "Oui, nos tests reproduisent exactement les conditions du TCF Canada officiel : même format, même durée, même niveau de difficulté. Vous serez dans les meilleures conditions le jour J.",
-  },
-  {
-    q: "Combien de temps faut-il pour se préparer au TCF Canada ?",
-    a: "Cela dépend de votre niveau de départ et de l'objectif NCLC visé. En général, 3 à 6 semaines de préparation intensive suffisent pour progresser de 1 à 2 niveaux NCLC.",
-  },
-  {
-    q: "Le simulateur IA corrige-t-il vraiment bien ?",
-    a: "Notre simulateur est basé sur les critères officiels d'évaluation du TCF Canada. Il analyse la structure, le vocabulaire, la grammaire et la pertinence de vos productions en quelques secondes.",
-  },
-  {
-    q: "Puis-je accéder à la plateforme depuis mon téléphone ?",
-    a: `Absolument. ${site.name} est entièrement responsive et optimisée pour mobile, tablette et ordinateur. Révisez où que vous soyez, quand vous le souhaitez.`,
-  },
-  {
-    q: "Y a-t-il un accès gratuit ?",
-    a: "Oui, vous pouvez découvrir l'interface et utiliser le calculateur NCLC sans créer de compte. L'accès complet aux tests et aux corrections IA nécessite un abonnement.",
-  },
-  {
-    q: "Comment fonctionne le paiement ?",
-    a: "Le paiement est sécurisé via Mobile Money (Orange Money, MTN MoMo) et carte bancaire. L'accès est activé immédiatement après confirmation du paiement.",
-  },
-];
+useJsonLd("faq", {
+  "@type": "FAQPage",
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+});
 </script>
 
 <template>
-  <section class="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-    <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+   <section id="faq" class="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <div
+      class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16"
+    >
       <!-- Colonne gauche : titre + contact -->
       <div class="lg:sticky lg:top-28 lg:self-start">
         <SectionHeading
@@ -42,12 +27,20 @@ const faqs = [
         />
 
         <div v-reveal="{ delay: 240 }" class="mt-10">
-          <div class="featured-panel rounded-[2rem_0.5rem] p-7 text-white shadow-brand">
-            <span class="grid size-11 place-items-center rounded-[0.95rem_0.3rem] bg-accent-400 text-accent-950">
+          <div
+            class="featured-panel rounded-[2rem_0.5rem] p-7 text-white shadow-brand"
+          >
+            <span
+              class="grid size-11 place-items-center rounded-[0.95rem_0.3rem] bg-accent-400 text-accent-950"
+            >
               <i class="pi pi-envelope" />
             </span>
-            <p class="mt-5 font-heading text-lg font-bold">Vous ne trouvez pas votre réponse ?</p>
-            <p class="mt-1 text-sm text-white/80">Notre équipe vous répond rapidement.</p>
+            <p class="mt-5 font-heading text-lg font-bold">
+              Vous ne trouvez pas votre réponse ?
+            </p>
+            <p class="mt-1 text-sm text-white/80">
+              Notre équipe vous répond rapidement.
+            </p>
             <AppCta
               to="/contact"
               label="Contactez-nous"
@@ -75,7 +68,9 @@ const faqs = [
               {{ item.q }}
             </AccordionHeader>
             <AccordionContent>
-              <p class="border-t border-line px-6 py-5 text-[0.9375rem] leading-relaxed text-muted">
+              <p
+                class="border-t border-line px-6 py-5 text-[0.9375rem] leading-relaxed text-muted"
+              >
                 {{ item.a }}
               </p>
             </AccordionContent>

@@ -1,0 +1,63 @@
+{
+  "notion": "orthographe_lexicale",
+  "family": "orthographe",
+  "free_preview": false,
+  "title": "Mots souvent mal écrits",
+  "duration_minutes": 4,
+  "rule": [
+    "Certains mots très fréquents à l'examen sont souvent mal orthographiés : « beaucoup », « aujourd'hui », « malheureusement », « parce que », « quelqu'un », « rendez-vous », « développement », « environnement », « intéressant ».",
+    "Les doubles consonnes posent problème : « appartement », « personnellement », « professionnel », « recommander », « impressionné », « adresse » (un seul d, deux s).",
+    "Les mots proches de l'anglais changent souvent une lettre : « exemple » (pas example), « adresse » (pas address), « développement » (pas development)."
+  ],
+  "examples": [
+    {
+      "wrong": "J'ai été impressioné par l'ambiance.",
+      "right": "J'ai été impressionné par l'ambiance.",
+      "why": "« Impressionné » prend deux n."
+    },
+    {
+      "wrong": "Je vous recommende ce restaurant.",
+      "right": "Je vous recommande ce restaurant.",
+      "why": "« Recommander » s'écrit avec deux m et un a."
+    },
+    {
+      "wrong": "Par example, le train est moins cher.",
+      "right": "Par exemple, le train est moins cher.",
+      "why": "En français : exemple, avec un e."
+    }
+  ],
+  "trap": "Les mots qui ressemblent à l'anglais sont les plus traîtres : example/exemple, address/adresse, development/développement.",
+  "tip": "Tenez une liste de vos propres mots piégés et relisez-la avant chaque rédaction.",
+  "exercises": [
+    {
+      "question": "Quelle orthographe est correcte ?",
+      "options": ["aujourd'hui", "aujourdhui", "aujour'dhui"],
+      "answer": 0,
+      "explanation": "Aujourd'hui s'écrit avec une apostrophe après le d."
+    },
+    {
+      "question": "Quelle orthographe est correcte ?",
+      "options": ["apartement", "appartement", "appartemment"],
+      "answer": 1,
+      "explanation": "Appartement : deux p, un m."
+    },
+    {
+      "question": "Quelle orthographe est correcte ?",
+      "options": ["malheureusement", "malheuresement", "malheureusemant"],
+      "answer": 0,
+      "explanation": "Malheureusement vient de « malheureuse » + -ment."
+    },
+    {
+      "question": "Quelle orthographe est correcte ?",
+      "options": ["personellement", "personnellement", "personnelement"],
+      "answer": 1,
+      "explanation": "Personnellement : deux n et deux l."
+    },
+    {
+      "question": "Quelle orthographe est correcte ?",
+      "options": ["Je vous recommende", "Je vous recomande", "Je vous recommande"],
+      "answer": 2,
+      "explanation": "Recommande : deux m, et un a."
+    }
+  ]
+}

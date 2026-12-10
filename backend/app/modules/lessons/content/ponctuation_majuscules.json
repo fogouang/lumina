@@ -1,0 +1,63 @@
+{
+  "notion": "ponctuation_majuscules",
+  "family": "orthographe",
+  "free_preview": false,
+  "title": "Ponctuation et majuscules",
+  "duration_minutes": 4,
+  "rule": [
+    "Une majuscule au début de chaque phrase et aux noms propres : villes, pays, personnes (« Yaoundé », « le Canada », « Marie »). Pas de majuscule aux jours, aux mois, ni aux nationalités employées comme adjectifs : « lundi », « mars », « un étudiant camerounais ».",
+    "Le point termine une phrase. La virgule sépare les éléments d'une liste et se place après un connecteur en début de phrase : « Ensuite, nous avons dansé. »",
+    "En français, on met une espace avant « ; », « : », « ! » et « ? », et à l'intérieur des guillemets « »."
+  ],
+  "examples": [
+    {
+      "wrong": "je suis arrivé a yaoundé lundi.",
+      "right": "Je suis arrivé à Yaoundé lundi.",
+      "why": "Majuscule au début de la phrase et au nom de ville, pas au jour."
+    },
+    {
+      "wrong": "Ensuite nous avons visité le musée.",
+      "right": "Ensuite, nous avons visité le musée.",
+      "why": "Une virgule après un connecteur placé en début de phrase."
+    },
+    {
+      "wrong": "Je viendrai en Mars.",
+      "right": "Je viendrai en mars.",
+      "why": "Les mois s'écrivent sans majuscule."
+    }
+  ],
+  "trap": "Une phrase trop longue, reliée par des « et » et des virgules, se lit mal : coupez-la avec un point.",
+  "tip": "Relisez chaque phrase en vérifiant trois choses : la majuscule au début, le point à la fin, la virgule après le connecteur.",
+  "exercises": [
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Nous sommes partis en Juillet.", "Nous sommes partis en juillet."],
+      "answer": 1,
+      "explanation": "Les mois s'écrivent sans majuscule."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Tout d'abord nous avons mangé.", "Tout d'abord, nous avons mangé."],
+      "answer": 1,
+      "explanation": "Une virgule après un connecteur en début de phrase."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Mon ami est camerounais.", "Mon ami est Camerounais."],
+      "answer": 0,
+      "explanation": "Employée comme adjectif, la nationalité s'écrit sans majuscule. On écrit en revanche « un Camerounais » quand c'est un nom."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["J'habite à douala depuis 2020.", "J'habite à Douala depuis 2020."],
+      "answer": 1,
+      "explanation": "Les noms de ville prennent une majuscule."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Pourriez-vous m'aider ?", "Pourriez-vous m'aider."],
+      "answer": 0,
+      "explanation": "Une question se termine par un point d'interrogation."
+    }
+  ]
+}

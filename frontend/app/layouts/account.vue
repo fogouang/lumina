@@ -8,6 +8,7 @@
         <AppSidebarPanel :sections="accountSections" />
       </div>
       <div class="border-t border-line p-3">
+        <AccountInstallAppCard />
         <AccountWhatsappCard />
       </div>
     </aside>

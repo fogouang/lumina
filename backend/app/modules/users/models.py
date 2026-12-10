@@ -8,6 +8,7 @@ from sqlalchemy import Boolean, DateTime, Enum, String, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 from app.shared.database.base import BaseModel
+from app.shared.enums.acquisition import AcquisitionSource
 
 if TYPE_CHECKING:
     from app.modules.organizations.models import Organization
@@ -67,6 +68,13 @@ class User(BaseModel):
     )
     whatsapp_invite_dismiss_count: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
+    )
+    
+    # ── Acquisition : « Comment nous avez-vous connus ? » ──
+    acquisition_source: Mapped[AcquisitionSource | None] = mapped_column(
+        Enum(AcquisitionSource, native_enum=False, length=30),
+        nullable=True,
+        index=True,
     )
     
     # Relationships - utiliser les strings pour éviter l'import

@@ -6,6 +6,7 @@ export type EECorrectionItem = {
     error: string;
     correction: string;
     explanation?: string;
+    notion?: (string | null);
     category?: (string | null);
     task?: (string | number | null);
 };

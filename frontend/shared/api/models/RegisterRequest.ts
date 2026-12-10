@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AcquisitionSource } from './AcquisitionSource';
 /**
  * Inscription : téléphone + mot de passe (plus d'email).
  */
@@ -26,5 +27,9 @@ export type RegisterRequest = {
      * Code de parrainage (optionnel)
      */
     referral_code?: (string | null);
+    /**
+     * Comment l'utilisateur a connu la plateforme
+     */
+    acquisition_source?: (AcquisitionSource | null);
 };
 

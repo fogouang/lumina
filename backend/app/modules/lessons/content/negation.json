@@ -1,0 +1,63 @@
+{
+  "notion": "negation",
+  "family": "petits_mots",
+  "free_preview": true,
+  "title": "La négation",
+  "duration_minutes": 3,
+  "rule": [
+    "À l'écrit, la négation a deux parties : « ne » avant le verbe et « pas », « jamais », « plus », « rien » ou « personne » après : « je ne viens pas ».",
+    "Devant une voyelle ou un h muet, « ne » devient « n' » : « on n'a pas », « il n'habite plus ici ».",
+    "Au passé composé, la négation entoure l'auxiliaire : « je ne suis pas venu », « nous n'avons rien vu »."
+  ],
+  "examples": [
+    {
+      "wrong": "Il faut pas les choisir.",
+      "right": "Il ne faut pas les choisir.",
+      "why": "À l'écrit, le « ne » est obligatoire."
+    },
+    {
+      "wrong": "On y a pas de repas.",
+      "right": "On n'y a pas de repas.",
+      "why": "Devant « y », « ne » devient « n' » et se place avant le pronom."
+    },
+    {
+      "wrong": "Je suis pas allé au marché.",
+      "right": "Je ne suis pas allé au marché.",
+      "why": "Au passé composé, la négation entoure l'auxiliaire."
+    }
+  ],
+  "trap": "Après « on » suivi d'une voyelle, le « n' » ne s'entend pas, alors on l'oublie : écrivez « on n'a pas », « on n'est pas ».",
+  "tip": "À l'oral, le « ne » disparaît souvent. À l'écrit, vérifiez chaque « pas », « jamais » ou « plus » : il doit avoir son « ne ».",
+  "exercises": [
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Je connais pas cette ville.", "Je ne connais pas cette ville.", "Je ne pas connais cette ville."],
+      "answer": 1,
+      "explanation": "« ne » avant le verbe, « pas » après."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["On ne a pas reçu votre message.", "On n'a pas reçu votre message.", "On a pas reçu votre message."],
+      "answer": 1,
+      "explanation": "Devant la voyelle de « a », « ne » devient « n' »."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Il ne a jamais visité Paris.", "Il n'a jamais visité Paris.", "Il a jamais visité Paris."],
+      "answer": 1,
+      "explanation": "« n' » devant la voyelle, et « jamais » après l'auxiliaire."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Nous n'avons vu personne.", "Nous avons vu personne.", "Nous n'avons personne vu."],
+      "answer": 0,
+      "explanation": "« personne » se place après le participe passé, et le « n' » reste obligatoire."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Je ne suis allé pas au cinéma.", "Je ne suis pas allé au cinéma.", "Je suis ne pas allé au cinéma."],
+      "answer": 1,
+      "explanation": "Au passé composé, la négation entoure l'auxiliaire : ne suis pas allé."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "notion": "pronoms_cod_coi",
+  "family": "pronoms",
+  "free_preview": true,
+  "title": "Pronoms COD et COI",
+  "duration_minutes": 5,
+  "rule": [
+    "Le COD répond à « qui ? » ou « quoi ? » sans préposition : « je vois Marie » → « je la vois ». Pronoms COD : me, te, le, la, l', nous, vous, les.",
+    "Le COI répond à « à qui ? » : « je parle à Marie » → « je lui parle ». Pronoms COI : me, te, lui, nous, vous, leur.",
+    "Le pronom se place avant le verbe, et avant l'auxiliaire au passé composé : « je l'ai vue », « je lui ai parlé »."
+  ],
+  "examples": [
+    {
+      "wrong": "J'ai déjà lui invité.",
+      "right": "Je l'ai déjà invité.",
+      "why": "On invite quelqu'un (sans « à ») : c'est un COD, donc « l' », placé avant l'auxiliaire."
+    },
+    {
+      "wrong": "Je lui ai vu hier.",
+      "right": "Je l'ai vu hier.",
+      "why": "On voit quelqu'un (sans « à ») : COD, donc « l' » et pas « lui »."
+    },
+    {
+      "wrong": "Je les téléphone souvent.",
+      "right": "Je leur téléphone souvent.",
+      "why": "On téléphone à quelqu'un : c'est un COI, donc « leur »."
+    }
+  ],
+  "trap": "Le pronom « leur » ne prend jamais de -s : « je leur parle ». Seul le déterminant s'accorde : « leurs amis ».",
+  "tip": "Faites la phrase avec un nom : si vous dites « à Marie », c'est un COI (lui, leur) ; sinon, c'est un COD (le, la, les).",
+  "exercises": [
+    {
+      "question": "Tu as vu Paul ? Oui, je ___ ai vu hier.",
+      "options": ["lui", "l'", "leur"],
+      "answer": 1,
+      "explanation": "On voit quelqu'un (sans « à ») : COD, donc « l' »."
+    },
+    {
+      "question": "J'ai écrit à mes parents : je ___ ai annoncé la nouvelle.",
+      "options": ["les", "leur", "leurs"],
+      "answer": 1,
+      "explanation": "On annonce quelque chose à quelqu'un : COI pluriel, « leur », sans -s."
+    },
+    {
+      "question": "Cette robe, je ___ achète.",
+      "options": ["la", "lui", "leur"],
+      "answer": 0,
+      "explanation": "On achète quelque chose (sans « à ») : COD féminin, « la »."
+    },
+    {
+      "question": "Mon directeur ? Je ___ parle demain.",
+      "options": ["le", "lui", "la"],
+      "answer": 1,
+      "explanation": "On parle à quelqu'un : COI, « lui »."
+    },
+    {
+      "question": "Mes voisins sont gentils, je ___ aide souvent.",
+      "options": ["les", "leur", "lui"],
+      "answer": 0,
+      "explanation": "On aide quelqu'un (sans « à ») : COD pluriel, « les »."
+    }
+  ]
+}

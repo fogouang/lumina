@@ -1,0 +1,63 @@
+{
+  "notion": "repetitions",
+  "family": "style",
+  "free_preview": false,
+  "title": "Éviter les répétitions",
+  "duration_minutes": 4,
+  "rule": [
+    "Un même mot répété dans des phrases proches appauvrit le texte et fait perdre des points de vocabulaire.",
+    "Pour éviter une répétition, utilisez un pronom (il, elle, le, la, en, y), un synonyme ou un mot plus général : « le supermarché » devient « ce magasin » ou « ces grandes surfaces ».",
+    "Variez aussi les verbes : « dire » devient « affirmer, expliquer, estimer, rappeler » ; « aimer » devient « apprécier, adorer, être séduit par »."
+  ],
+  "examples": [
+    {
+      "wrong": "Le premier document dit que… Le second document dit que…",
+      "right": "Le premier document affirme que… Le second rappelle que…",
+      "why": "Deux verbes différents, et « document » n'est pas répété."
+    },
+    {
+      "wrong": "J'ai visité le musée. Le musée était grand et le musée avait de belles œuvres.",
+      "right": "J'ai visité le musée. Il était immense et abritait de belles œuvres.",
+      "why": "Le pronom « il » et des verbes variés évitent la répétition."
+    },
+    {
+      "wrong": "J'ai aimé la musique, j'ai aimé les jeux et j'ai aimé l'ambiance.",
+      "right": "J'ai apprécié la musique, adoré les jeux, et l'ambiance m'a séduit.",
+      "why": "Trois verbes différents pour trois appréciations."
+    }
+  ],
+  "trap": "En tâche 3, on répète souvent le thème du sujet (« les vols à bas prix ») : alternez avec « les compagnies low-cost », « ces billets bon marché », « ce mode de transport ».",
+  "tip": "À la relecture, soulignez les noms et les verbes qui reviennent plus de deux fois, et remplacez-en au moins un.",
+  "exercises": [
+    {
+      "question": "Quel verbe peut remplacer « dit » pour présenter un document ?",
+      "options": ["affirme", "fait", "met"],
+      "answer": 0,
+      "explanation": "« Affirme » est un verbe précis pour rapporter une position."
+    },
+    {
+      "question": "« J'ai acheté une robe. ___ est très jolie. »",
+      "options": ["La robe", "Elle"],
+      "answer": 1,
+      "explanation": "Le pronom « elle » évite de répéter « la robe »."
+    },
+    {
+      "question": "Quel mot peut remplacer « supermarché » pour éviter une répétition ?",
+      "options": ["grande surface", "petit commerce", "marché"],
+      "answer": 0,
+      "explanation": "« Grande surface » est un synonyme de supermarché."
+    },
+    {
+      "question": "« J'aime la plage. J'___ vais chaque été. »",
+      "options": ["y", "en", "la"],
+      "answer": 0,
+      "explanation": "« y » remplace le lieu et évite de répéter « la plage »."
+    },
+    {
+      "question": "Quelle phrase évite le mieux la répétition ?",
+      "options": ["J'ai aimé le concert et j'ai aimé l'ambiance.", "J'ai apprécié le concert et adoré l'ambiance."],
+      "answer": 1,
+      "explanation": "Deux verbes différents et un seul « j'ai »."
+    }
+  ]
+}

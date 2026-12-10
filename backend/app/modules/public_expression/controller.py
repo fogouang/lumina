@@ -24,7 +24,7 @@ from app.modules.public_expression.schemas import (
     SimulatorCorrectionRequest,
     SimulatorCombinedRequest,
     SimulatorCorrectionRequest,
-    EECombinedCorrectionResponse,
+    EECombinedCorrectionResponse, EEHistoryDetail,
 )
 from app.modules.public_expression.service import (
     MonthlySessionService,
@@ -159,6 +159,253 @@ async def delete_session(
     )
 
 
+ 
+@router.get(
+    "/ee/history",
+    response_model=SuccessResponse[WrittenAttemptHistoryListResponse],
+    summary="Historique Expression Écrite (simulateur et séries)",
+)
+async def get_written_expression_history(
+    db: DbSession,
+    current_user: CurrentUser,
+    limit: int = Query(default=20, le=100),
+    offset: int = Query(default=0, ge=0),
+):
+    """Toutes les EE de l'élève : simulateur et séries, de la plus récente à la plus ancienne."""
+    from sqlalchemy import func, select
+
+    from app.modules.exam_attempts.models import ExamAttempt
+    from app.modules.public_expression.models import WrittenExpressionSimulatorAttempt
+    from app.modules.series.models import Series
+    from app.modules.written_expressions.models import (
+        WrittenExpression,
+        WrittenExpressionAICorrection as AI,
+        WrittenExpressionManualCorrection as Manual,
+    )
+
+    items: list[WrittenAttemptHistoryItem] = []
+
+    # Simulateur
+    sim_rows = await db.execute(
+        select(WrittenExpressionSimulatorAttempt).where(
+            WrittenExpressionSimulatorAttempt.student_id == current_user.id
+        )
+    )
+    for row in sim_rows.scalars().all():
+        items.append(
+            WrittenAttemptHistoryItem(
+                attempt_id=row.id,
+                series_id=row.series_id,
+                overall_score=row.overall_score,
+                cecrl_level=row.cecrl_level,
+                created_at=row.created_at,
+                source="simulator",
+            )
+        )
+
+    # Séries : une ligne par tentative (3 tâches), note manuelle prioritaire
+    series_rows = await db.execute(
+        select(
+            WrittenExpression.attempt_id,
+            ExamAttempt.series_id,
+            Series.number,
+            func.max(WrittenExpression.submitted_at),
+            func.avg(func.coalesce(Manual.score, AI.overall_score)),
+            func.max(AI.cecrl_level),
+        )
+        .select_from(WrittenExpression)
+        .join(ExamAttempt, ExamAttempt.id == WrittenExpression.attempt_id)
+        .join(Series, Series.id == ExamAttempt.series_id)
+        .outerjoin(AI, AI.expression_id == WrittenExpression.id)
+        .outerjoin(Manual, Manual.expression_id == WrittenExpression.id)
+        .where(ExamAttempt.user_id == current_user.id)
+        .group_by(WrittenExpression.attempt_id, ExamAttempt.series_id, Series.number)
+    )
+    for attempt_id, series_id, number, submitted_at, score, level in series_rows.all():
+        items.append(
+            WrittenAttemptHistoryItem(
+                attempt_id=attempt_id,
+                series_id=series_id,
+                overall_score=round(float(score), 1) if score is not None else None,
+                cecrl_level=level,
+                created_at=submitted_at,
+                source="series",
+                series_number=number,
+            )
+        )
+
+    items.sort(key=lambda i: i.created_at, reverse=True)
+
+    return SuccessResponse(
+        data=WrittenAttemptHistoryListResponse(items=items[offset : offset + limit], total=len(items)),
+        message="Historique récupéré",
+    )
+ 
+ 
+@router.get(
+    "/ee/history/{source}/{attempt_id}",
+    response_model=SuccessResponse[EEHistoryDetail],
+    summary="Rouvrir une copie d'EE passée (simulateur ou série)",
+)
+async def get_written_expression_detail(
+    source: str,
+    attempt_id: UUID,
+    db: DbSession,
+    current_user: CurrentUser,
+):
+    from app.shared.exceptions.http import NotFoundException
+
+    if source == "simulator":
+        detail = await _simulator_detail(db, attempt_id, current_user.id)
+    elif source == "series":
+        detail = await _series_detail(db, attempt_id, current_user.id)
+    else:
+        detail = None
+
+    if detail is None:
+        raise NotFoundException(resource="WrittenExpression", identifier=str(attempt_id))
+    return SuccessResponse(data=detail, message="Copie récupérée")
+
+
+def _split_task3(instruction: str) -> tuple[str, list[str]]:
+    """Le simulateur enregistre la tâche 3 sous la forme « titre / Document 1 / Document 2 »."""
+    import re
+
+    parts = re.split(r"\n*Document\s*\d\s*:\s*\n?", instruction or "")
+    title = parts[0].strip() if parts else ""
+    documents = [p.strip() for p in parts[1:] if p.strip()]
+    return title, documents
+
+
+async def _simulator_detail(db, attempt_id, user_id) -> EEHistoryDetail | None:
+    from app.modules.public_expression.models import WrittenExpressionSimulatorAttempt
+    from app.modules.series.models import Series
+
+    row = await db.get(WrittenExpressionSimulatorAttempt, attempt_id)
+    if not row or row.student_id != user_id:
+        return None
+
+    title, documents = _split_task3(row.task3_instruction)
+    series = await db.get(Series, row.series_id) if row.series_id else None
+
+    correction = EECombinedCorrectionResponse.model_validate(
+        {
+            "global_assessment": {
+                "overall_score": row.overall_score,
+                "cecrl_level": row.cecrl_level,
+                "appreciation": row.appreciation,
+            },
+            "criteria_scores": {
+                "structure_score": row.structure_score,
+                "structure_feedback": row.structure_feedback,
+                "cohesion_score": row.cohesion_score,
+                "cohesion_feedback": row.cohesion_feedback,
+                "vocabulary_score": row.vocabulary_score,
+                "vocabulary_feedback": row.vocabulary_feedback,
+                "grammar_score": row.grammar_score,
+                "grammar_feedback": row.grammar_feedback,
+                "task_score": row.task_score,
+                "task_feedback": row.task_feedback,
+            },
+            "task_feedbacks": row.task_feedbacks_json or {},
+            "corrections": row.corrections_json or [],
+            "suggestions": row.suggestions_json or [],
+        }
+    )
+
+    return EEHistoryDetail(
+        source="simulator",
+        series_number=series.number if series else None,
+        created_at=row.created_at,
+        texts=[row.task1_content, row.task2_content, row.task3_content],
+        subjects=[row.task1_instruction, row.task2_instruction, title],
+        documents=documents,
+        correction=correction,
+    )
+
+
+async def _series_detail(db, attempt_id, user_id) -> EEHistoryDetail | None:
+    from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
+
+    from app.modules.exam_attempts.models import ExamAttempt
+    from app.modules.series.models import Series
+    from app.modules.written_expressions.models import WrittenExpression
+
+    attempt = await db.get(ExamAttempt, attempt_id)
+    if not attempt or attempt.user_id != user_id:
+        return None
+
+    result = await db.execute(
+        select(WrittenExpression)
+        .where(WrittenExpression.attempt_id == attempt_id)
+        .options(
+            selectinload(WrittenExpression.task),
+            selectinload(WrittenExpression.ai_correction),
+            selectinload(WrittenExpression.manual_correction),
+        )
+    )
+    # Dernière soumission de chaque tâche, dans l'ordre des tâches
+    latest: dict = {}
+    for expr in result.scalars().all():
+        current = latest.get(expr.task_id)
+        if current is None or expr.submitted_at > current.submitted_at:
+            latest[expr.task_id] = expr
+    expressions = sorted(latest.values(), key=lambda e: e.task.task_number)
+    if not expressions:
+        return None
+
+    tasks = [e.task for e in expressions]
+    task3 = tasks[2] if len(tasks) > 2 else None
+    texts = [e.text_content for e in expressions] + [""] * (3 - len(expressions))
+    subjects = [tasks[0].instruction_text if tasks else "", tasks[1].instruction_text if len(tasks) > 1 else ""]
+    subjects.append((task3.title or task3.instruction_text) if task3 else "")
+    documents = [d for d in ((task3.document_1, task3.document_2) if task3 else ()) if d]
+
+    ai = next((e.ai_correction for e in expressions if e.ai_correction), None)
+    correction = None
+    if ai:
+        manual = next((e.manual_correction for e in expressions if e.manual_correction), None)
+        corrections = ai.corrections_json or {}
+        suggestions = ai.suggestions_json or {}
+        correction = EECombinedCorrectionResponse.model_validate(
+            {
+                "global_assessment": {
+                    "overall_score": manual.score if manual and manual.score is not None else (ai.overall_score or 0),
+                    "cecrl_level": ai.cecrl_level or "-",
+                    "appreciation": ai.appreciation or "",
+                },
+                "criteria_scores": {
+                    "structure_score": ai.structure_score or 0,
+                    "structure_feedback": ai.structure_feedback or "",
+                    "cohesion_score": ai.cohesion_score or 0,
+                    "cohesion_feedback": ai.cohesion_feedback or "",
+                    "vocabulary_score": ai.vocabulary_score or 0,
+                    "vocabulary_feedback": ai.vocabulary_feedback or "",
+                    "grammar_score": ai.grammar_score or 0,
+                    "grammar_feedback": ai.grammar_feedback or "",
+                    "task_score": ai.task_score or 0,
+                    "task_feedback": ai.task_feedback or "",
+                },
+                "task_feedbacks": {
+                    f"task{i + 1}": {"corrected_text": e.ai_correction.corrected_text if e.ai_correction else ""}
+                    for i, e in enumerate(expressions)
+                },
+                "corrections": corrections.get("corrections", []) if isinstance(corrections, dict) else corrections,
+                "suggestions": suggestions.get("suggestions", []) if isinstance(suggestions, dict) else suggestions,
+            }
+        )
+
+    series = await db.get(Series, attempt.series_id)
+    return EEHistoryDetail(
+        source="series",
+        series_number=series.number if series else None,
+        created_at=max(e.submitted_at for e in expressions),
+        texts=texts,
+        subjects=subjects,
+        documents=documents,
+        correction=correction,
+    )   
 # ===== EE COMBINATION ENDPOINTS =====
 
 @router.post(
@@ -602,32 +849,3 @@ from app.modules.written_expressions.schemas import (
     WrittenAttemptHistoryListResponse,
 )
  
- 
-@router.get(
-    "/ee/history",
-    response_model=SuccessResponse[WrittenAttemptHistoryListResponse],
-    summary="Historique des tentatives Expression Écrite (simulateur public)",
-)
-async def get_written_expression_history(
-    db: DbSession,
-    current_user: CurrentUser,
-    limit: int = Query(default=20, le=100),
-    offset: int = Query(default=0, ge=0),
-):
-    repo = WrittenExpressionSimulatorAttemptRepository(db)
-    rows = await repo.get_by_student(current_user.id, limit=limit, offset=offset)
-    total = await repo.count_by_student(current_user.id)
-    items = [
-        WrittenAttemptHistoryItem(
-            attempt_id=row.id,
-            series_id=row.series_id,
-            overall_score=row.overall_score,
-            cecrl_level=row.cecrl_level,
-            created_at=row.created_at,
-        )
-        for row in rows
-    ]
-    return SuccessResponse(
-        data=WrittenAttemptHistoryListResponse(items=items, total=total),
-        message="Historique récupéré",
-    )

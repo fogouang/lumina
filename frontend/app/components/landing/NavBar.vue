@@ -14,7 +14,16 @@ const isDark = ref(false);
 const allLinks = [...mainNav, accountNav];
 
 // Texte blanc tant qu'on est en haut d'une page avec une image en fond
-const overlay = computed(() => Boolean(route.meta.navbarOverlay) && !scrolled.value);
+const overlay = computed(
+  () => Boolean(route.meta.navbarOverlay) && !scrolled.value,
+);
+
+// Logo blanc sur fond sombre (haut de page avec image, ou mode sombre), logo bleu sinon
+const logoSrc = computed(() =>
+  overlay.value || isDark.value
+    ? "/site/logo-ocanada-horizontal-blanc.svg"
+    : "/site/logo-ocanada-horizontal.svg",
+);
 
 const onScroll = () => {
   scrolled.value = window.scrollY > 12;
@@ -34,11 +43,12 @@ watch(
   () => route.fullPath,
   () => {
     mobileOpen.value = false;
-  }
+  },
 );
 
 function linkClass(link: { to: string; exact?: boolean }) {
-  if (overlay.value) return isActive(link) ? "text-white" : "text-white/75 hover:text-white";
+  if (overlay.value)
+    return isActive(link) ? "text-white" : "text-white/75 hover:text-white";
   return isActive(link) ? "text-primary" : "text-muted hover:text-ink";
 }
 
@@ -60,18 +70,28 @@ function logout() {
 <template>
   <header
     class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ease-spring"
-    :class="scrolled ? 'border-line bg-card/80 shadow-soft backdrop-blur-md' : 'border-transparent bg-transparent'"
+    :class="
+      scrolled
+        ? 'border-line bg-card/80 shadow-soft backdrop-blur-md'
+        : 'border-transparent bg-transparent'
+    "
   >
-    <nav class="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+    <nav
+      class="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8"
+    >
       <!-- Logo -->
-      <NuxtLink to="/" class="flex shrink-0 items-center gap-3">
-       
-        <span
-          class="font-heading text-lg font-bold transition-colors duration-300 text-primary"
-          :class="overlay ? 'text-white' : 'text-ink'"
-        >
-          {{ site.name }}
-        </span>
+      <NuxtLink
+        to="/"
+        class="flex shrink-0 items-center"
+        :aria-label="`${site.name}, accueil`"
+      >
+        <img
+          :src="logoSrc"
+          :alt="site.name"
+          width="190"
+          height="36"
+          class="h-8 w-auto sm:h-9"
+        />
       </NuxtLink>
 
       <!-- Liens desktop -->
@@ -88,7 +108,9 @@ function logout() {
             class="absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full transition-transform duration-300 ease-spring"
             :class="[
               overlay ? 'bg-accent-400' : 'bg-primary',
-              isActive(link) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+              isActive(link)
+                ? 'scale-x-100'
+                : 'scale-x-0 group-hover:scale-x-100',
             ]"
           />
         </NuxtLink>
@@ -119,14 +141,19 @@ function logout() {
           @click="toggleDark"
         />
 
+        <!-- Connexion (desktop) : bouton secondaire, l'action principale est à côté -->
         <div class="hidden xl:flex">
           <ClientOnly>
             <AppButton
               v-if="!auth.isAuthenticated"
               label="Se connecter"
               icon="pi pi-sign-in"
-              variant="gradient"
+              variant="secondary"
               size="small"
+              :class="[
+                'whitespace-nowrap',
+                overlay ? 'border-white/40 text-white hover:bg-white/10' : '',
+              ]"
               @click="login"
             />
             <AppButton
@@ -135,12 +162,25 @@ function logout() {
               icon="pi pi-sign-out"
               variant="secondary"
               size="small"
-              :class="overlay ? 'border-white/40 text-white hover:bg-white/10' : ''"
+              :class="
+                overlay ? 'border-white/40 text-white hover:bg-white/10' : ''
+              "
               @click="logout"
             />
           </ClientOnly>
         </div>
 
+        <!-- Action principale du site (dès 640 px) -->
+        <div class="hidden sm:flex">
+          <AppCta
+            :to="site.primaryCta.to"
+            :label="site.primaryCta.shortLabel"
+            :variant="overlay ? 'light' : 'gradient'"
+            size="md"
+          />
+        </div>
+
+        <!-- Burger (en dessous de 1280 px) -->
         <div class="flex xl:hidden">
           <AppButton
             variant="ghost"
@@ -163,7 +203,9 @@ function logout() {
         >
           {{ site.name.charAt(0) }}
         </span>
-        <span class="font-heading text-lg font-bold text-ink">{{ site.name }}</span>
+        <span class="font-heading text-lg font-bold text-ink">{{
+          site.name
+        }}</span>
       </div>
     </template>
 
@@ -179,19 +221,29 @@ function logout() {
             : 'text-muted hover:bg-card-2 hover:text-ink'
         "
       >
-        <span v-if="isActive(link)" class="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" />
+        <span
+          v-if="isActive(link)"
+          class="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary"
+        />
         <i :class="link.icon" class="w-5 text-base" />
         {{ link.label }}
       </NuxtLink>
     </div>
 
     <template #footer>
+      <!-- Action principale en premier dans le menu mobile -->
+      <AppCta
+        :to="site.primaryCta.to"
+        :label="site.primaryCta.label"
+        size="md"
+        class="mb-3 w-full"
+      />
       <ClientOnly>
         <AppButton
           v-if="!auth.isAuthenticated"
           label="Se connecter"
           icon="pi pi-sign-in"
-          variant="gradient"
+          variant="secondary"
           block
           @click="login"
         />

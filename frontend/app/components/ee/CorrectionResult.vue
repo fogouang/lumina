@@ -297,9 +297,12 @@
                     }}<sup
                       class="ml-0.5 inline-grid size-4 place-items-center rounded-full align-super text-[0.55rem] font-bold text-white"
                       :class="supClass(seg.note.kind)"
-                      >{{ seg.note.num }}</sup
+                      >{{
+                        seg.note.kind === "strength" ? "✓" : seg.note.num
+                      }}</sup
                     ></span
                   >
+
                   <template v-else>{{ seg.text }}</template>
                 </template>
               </p>
@@ -322,7 +325,7 @@
                 :key="cat"
                 class="rounded-full bg-red-100 px-2 py-0.5 text-[0.6875rem] font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300"
               >
-                {{ n }} {{ categoryLabel(cat).toLowerCase() }}
+                {{ n }} · {{ cat }}
               </span>
             </div>
             <p v-if="!notes.length" class="text-sm text-faint">
@@ -371,11 +374,26 @@
                   class="mt-1 block text-xs leading-relaxed text-muted"
                   >{{ n.explanation }}</span
                 >
-                <span
-                  v-if="n.category"
-                  class="mt-1.5 inline-block rounded-full bg-card-2 px-2 py-0.5 text-[0.65rem] font-bold text-muted"
-                >
-                  {{ categoryLabel(n.category) }}
+                <span class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span
+                    v-if="n.notion || n.category"
+                    class="inline-flex items-center gap-1 rounded-full bg-card-2 px-2 py-0.5 text-[0.65rem] font-bold text-muted"
+                  >
+                    {{
+                      notionLabel(n.notion) ??
+                      categoryLabel(n.category ?? "autre")
+                    }}
+                  </span>
+                  <span
+                    v-if="n.notion"
+                    role="button"
+                    tabindex="0"
+                    class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[0.65rem] font-bold text-primary hover:bg-primary/20"
+                    @click.stop="lessonNotion = n.notion"
+                    @keydown.enter.stop="lessonNotion = n.notion"
+                  >
+                    <i class="pi pi-book text-[0.55rem]" /> Revoir la leçon
+                  </span>
                 </span>
               </span>
             </button>
@@ -512,17 +530,23 @@
         </div>
       </div>
     </section>
-    <DevAiCostBadge
+    <AiCostBadge
       v-if="correction.usage && !costHidden"
       v-model:hidden="costHidden"
       :usage="correction.usage"
     />
+
+    <LessonDrawer v-model:notion="lessonNotion" />
+
     <slot name="actions" />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { EECombinedCorrectionResponse } from "#shared/api/models/EECombinedCorrectionResponse";
+import { notionLabel } from "~/utils/grammarNotions";
+import AiCostBadge from "~/components/dev/AiCostBadge.vue";
+import LessonDrawer from "~/components/lessons/LessonDrawer.vue";
 
 const props = defineProps<{
   correction: EECombinedCorrectionResponse;
@@ -566,6 +590,9 @@ const view = ref<"annotated" | "corrected" | "model">("annotated");
 const activeNote = ref<string | null>(null);
 const openCriterion = ref<string | null>(null);
 const costHidden = ref(false);
+
+// Fiche de remise à niveau ouverte depuis une faute (null = fermée)
+const lessonNotion = ref<string | null>(null);
 
 watch(activeTask, () => {
   view.value = "annotated";
@@ -674,6 +701,7 @@ const notes = computed(() =>
       correction: e.correction,
       explanation: e.explanation ?? "",
       category: e.category ?? null,
+      notion: e.notion ?? null,
     })),
     ...(feedback.value?.highlights ?? []).map((h) => ({
       kind: "strength" as const,
@@ -681,6 +709,7 @@ const notes = computed(() =>
       correction: "",
       explanation: h.explanation ?? "",
       category: null,
+      notion: null,
     })),
   ]),
 );
@@ -702,8 +731,8 @@ const categorySummary = computed(() => {
   const counts: Record<string, number> = {};
   for (const n of notes.value) {
     if (n.kind !== "error") continue;
-    const k = n.category ?? "autre";
-    counts[k] = (counts[k] ?? 0) + 1;
+    const label = notionLabel(n.notion) ?? categoryLabel(n.category ?? "autre");
+    counts[label] = (counts[label] ?? 0) + 1;
   }
   return Object.entries(counts).sort((a, b) => b[1] - a[1]);
 });

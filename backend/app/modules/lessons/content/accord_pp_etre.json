@@ -1,0 +1,63 @@
+{
+  "notion": "accord_pp_etre",
+  "family": "accords",
+  "free_preview": false,
+  "title": "Accord du participe passé avec être",
+  "duration_minutes": 4,
+  "rule": [
+    "Avec l'auxiliaire être, le participe passé s'accorde avec le sujet, en genre et en nombre : « elle est partie », « ils sont arrivés ».",
+    "Se conjuguent avec être : aller, venir, arriver, partir, entrer, sortir, monter, descendre, naître, mourir, rester, tomber, devenir, retourner, et tous les verbes pronominaux (se lever, s'amuser…).",
+    "Avec « nous » ou « vous », l'accord dépend des personnes : un groupe d'hommes ou mixte prend -s, un groupe de femmes prend -es."
+  ],
+  "examples": [
+    {
+      "wrong": "Nous sommes arrivé à 7 heures.",
+      "right": "Nous sommes arrivés à 7 heures.",
+      "why": "Le sujet « nous » est pluriel : arrivés."
+    },
+    {
+      "wrong": "Ma sœur est venu me voir.",
+      "right": "Ma sœur est venue me voir.",
+      "why": "Le sujet « ma sœur » est féminin singulier : venue."
+    },
+    {
+      "wrong": "Les filles se sont bien amusé.",
+      "right": "Les filles se sont bien amusées.",
+      "why": "Verbe pronominal, donc auxiliaire être : accord avec le sujet féminin pluriel."
+    }
+  ],
+  "trap": "Une femme qui écrit à la première personne doit accorder : « je suis allée », « je suis arrivée ».",
+  "tip": "Avec être, demandez-vous qui fait l'action : le participe prend le genre et le nombre de cette personne.",
+  "exercises": [
+    {
+      "question": "Mes parents sont ___ hier soir.",
+      "options": ["rentré", "rentrés", "rentrées"],
+      "answer": 1,
+      "explanation": "« Mes parents » est masculin pluriel : rentrés."
+    },
+    {
+      "question": "Elle est ___ à Yaoundé en 1998.",
+      "options": ["né", "née", "nés"],
+      "answer": 1,
+      "explanation": "Le sujet « elle » est féminin singulier : née."
+    },
+    {
+      "question": "Paul et moi, nous sommes ___ tôt.",
+      "options": ["parti", "partis", "parties"],
+      "answer": 1,
+      "explanation": "« Nous » désigne un groupe masculin : partis."
+    },
+    {
+      "question": "Les invitées se sont ___ vers la salle.",
+      "options": ["dirigé", "dirigés", "dirigées"],
+      "answer": 2,
+      "explanation": "Verbe pronominal, sujet féminin pluriel : dirigées."
+    },
+    {
+      "question": "Ma grand-mère est ___ chez nous pendant une semaine.",
+      "options": ["resté", "restée", "restées"],
+      "answer": 1,
+      "explanation": "Le sujet « ma grand-mère » est féminin singulier : restée."
+    }
+  ]
+}

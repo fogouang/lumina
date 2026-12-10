@@ -1,0 +1,63 @@
+{
+  "notion": "prepositions",
+  "family": "petits_mots",
+  "free_preview": false,
+  "title": "Prépositions : à, au, en, chez",
+  "duration_minutes": 5,
+  "rule": [
+    "Villes : « à » (à Douala, à Montréal). Pays féminins et continents : « en » (en France, en Afrique). Pays masculins : « au » (au Canada, au Cameroun). Pays au pluriel : « aux » (aux États-Unis).",
+    "Devant une personne ou un professionnel : « chez » (chez le médecin, chez mes parents), jamais « au médecin ».",
+    "Certains verbes imposent leur préposition : penser à, participer à, téléphoner à, s'intéresser à, avoir besoin de, se souvenir de. D'autres n'en ont pas : attendre quelqu'un, chercher quelque chose, regarder."
+  ],
+  "examples": [
+    {
+      "wrong": "Je vais partir en Canada.",
+      "right": "Je vais partir au Canada.",
+      "why": "Le Canada est un pays masculin : au Canada."
+    },
+    {
+      "wrong": "J'ai rendez-vous au dentiste.",
+      "right": "J'ai rendez-vous chez le dentiste.",
+      "why": "Devant une personne : chez."
+    },
+    {
+      "wrong": "J'attends pour le bus.",
+      "right": "J'attends le bus.",
+      "why": "On attend quelque chose ou quelqu'un, sans préposition."
+    }
+  ],
+  "trap": "« à » + « le » devient « au », « à » + « les » devient « aux », « de » + « le » devient « du » : on n'écrit jamais « à le » ni « de le ».",
+  "tip": "Apprenez chaque verbe avec sa préposition, comme un seul bloc : « participer à », « avoir besoin de ».",
+  "exercises": [
+    {
+      "question": "Elle habite ___ Cameroun.",
+      "options": ["en", "au", "à"],
+      "answer": 1,
+      "explanation": "Le Cameroun est un pays masculin : au Cameroun."
+    },
+    {
+      "question": "Nous partons ___ Montréal la semaine prochaine.",
+      "options": ["à", "en", "au"],
+      "answer": 0,
+      "explanation": "Devant une ville : à."
+    },
+    {
+      "question": "Je dois aller ___ le coiffeur.",
+      "options": ["à", "au", "chez"],
+      "answer": 2,
+      "explanation": "Devant une personne : chez le coiffeur."
+    },
+    {
+      "question": "J'ai participé ___ un concours de cuisine.",
+      "options": ["à", "de", "pour"],
+      "answer": 0,
+      "explanation": "On participe à quelque chose."
+    },
+    {
+      "question": "Nous avons besoin ___ votre aide.",
+      "options": ["à", "de", "pour"],
+      "answer": 1,
+      "explanation": "On a besoin de quelque chose."
+    }
+  ]
+}

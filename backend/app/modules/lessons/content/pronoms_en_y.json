@@ -1,0 +1,63 @@
+{
+  "notion": "pronoms_en_y",
+  "family": "pronoms",
+  "free_preview": false,
+  "title": "Les pronoms en et y",
+  "duration_minutes": 4,
+  "rule": [
+    "« en » remplace un complément introduit par « de » : « je parle de mon voyage » → « j'en parle ». Il remplace aussi une quantité : « j'ai trois enfants » → « j'en ai trois ».",
+    "« y » remplace un lieu, ou un complément introduit par « à » quand il s'agit d'une chose : « je vais à Kribi » → « j'y vais » ; « je pense à mon examen » → « j'y pense ».",
+    "Pour une personne, on n'utilise pas « y » : « je pense à ma mère » → « je pense à elle »."
+  ],
+  "examples": [
+    {
+      "wrong": "Mon voyage ? Je vais te parler de lui.",
+      "right": "Mon voyage ? Je vais t'en parler.",
+      "why": "Parler de quelque chose : « en »."
+    },
+    {
+      "wrong": "Ton projet ? J'en pense souvent.",
+      "right": "Ton projet ? J'y pense souvent.",
+      "why": "Penser à quelque chose : « y »."
+    },
+    {
+      "wrong": "Des amis ? J'ai beaucoup.",
+      "right": "Des amis ? J'en ai beaucoup.",
+      "why": "Avec une quantité, « en » est obligatoire."
+    }
+  ],
+  "trap": "Avec une quantité, n'oubliez jamais « en » : on ne dit pas « j'ai deux », mais « j'en ai deux ».",
+  "tip": "Cherchez la préposition du verbe : « de » donne « en » ; « à », pour une chose ou un lieu, donne « y ».",
+  "exercises": [
+    {
+      "question": "Tu es allé à Kribi ? Oui, j'___ suis allé l'été dernier.",
+      "options": ["en", "y"],
+      "answer": 1,
+      "explanation": "Un lieu : « y »."
+    },
+    {
+      "question": "Tu as des frères ? Oui, j'___ ai deux.",
+      "options": ["en", "y"],
+      "answer": 0,
+      "explanation": "Une quantité : « en »."
+    },
+    {
+      "question": "Tu as besoin de mon ordinateur ? Oui, j'___ ai besoin.",
+      "options": ["en", "y"],
+      "answer": 0,
+      "explanation": "Avoir besoin de quelque chose : « en »."
+    },
+    {
+      "question": "Tu penses à ton examen ? Oui, j'___ pense tous les jours.",
+      "options": ["en", "y"],
+      "answer": 1,
+      "explanation": "Penser à quelque chose : « y »."
+    },
+    {
+      "question": "Tu penses à ta mère ? Oui, je ___.",
+      "options": ["y pense", "pense à elle", "en pense"],
+      "answer": 1,
+      "explanation": "Pour une personne, on garde « à » avec un pronom tonique : je pense à elle."
+    }
+  ]
+}

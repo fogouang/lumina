@@ -1,0 +1,63 @@
+{
+  "notion": "imparfait_passe_compose",
+  "family": "verbes",
+  "free_preview": false,
+  "title": "Imparfait ou passé composé",
+  "duration_minutes": 5,
+  "rule": [
+    "Le passé composé raconte une action terminée et ponctuelle, qui fait avancer l'histoire : « je suis arrivé », « nous avons dansé ».",
+    "L'imparfait décrit le décor, les circonstances, les sentiments et les habitudes : « il faisait beau », « l'ambiance était joyeuse », « chaque été, nous allions à Kribi ».",
+    "Dans un récit, les deux temps se combinent : l'imparfait plante le décor, le passé composé raconte les événements."
+  ],
+  "examples": [
+    {
+      "wrong": "Quand je suis arrivé, il y a beaucoup de monde.",
+      "right": "Quand je suis arrivé, il y avait beaucoup de monde.",
+      "why": "C'est le décor au moment de l'arrivée : imparfait."
+    },
+    {
+      "wrong": "Les vendeurs discute et tout le monde sourit.",
+      "right": "Les vendeurs discutaient et tout le monde souriait.",
+      "why": "Dans un récit au passé, la description de l'ambiance se met à l'imparfait."
+    },
+    {
+      "wrong": "Soudain, la musique s'arrêtait.",
+      "right": "Soudain, la musique s'est arrêtée.",
+      "why": "« Soudain » introduit une action ponctuelle qui fait avancer l'histoire : passé composé."
+    }
+  ],
+  "trap": "Raconter au présent est l'erreur la plus fréquente en tâche 2 : la consigne dit que vous avez vécu l'expérience, racontez-la au passé.",
+  "tip": "Demandez-vous : est-ce que ça fait avancer l'histoire (passé composé) ou est-ce que ça décrit la scène (imparfait) ?",
+  "exercises": [
+    {
+      "question": "Il ___ beau quand nous sommes partis.",
+      "options": ["a fait", "faisait"],
+      "answer": 1,
+      "explanation": "C'est la description du temps qu'il faisait : imparfait."
+    },
+    {
+      "question": "Tout à coup, mon téléphone ___.",
+      "options": ["sonnait", "a sonné"],
+      "answer": 1,
+      "explanation": "« Tout à coup » annonce une action ponctuelle : passé composé."
+    },
+    {
+      "question": "Quand j'étais enfant, je ___ au football tous les samedis.",
+      "options": ["jouais", "ai joué"],
+      "answer": 0,
+      "explanation": "Une habitude dans le passé (« tous les samedis ») : imparfait."
+    },
+    {
+      "question": "Hier soir, nous ___ un très bon film.",
+      "options": ["regardions", "avons regardé"],
+      "answer": 1,
+      "explanation": "Une action terminée et datée : passé composé."
+    },
+    {
+      "question": "La salle ___ pleine et l'ambiance ___ chaleureuse.",
+      "options": ["était / était", "a été / a été", "était / a été"],
+      "answer": 0,
+      "explanation": "Deux descriptions du décor : deux imparfaits."
+    }
+  ]
+}

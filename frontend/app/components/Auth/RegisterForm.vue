@@ -11,7 +11,9 @@
       v-if="referralCode"
       class="flex items-center gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-3.5 dark:border-accent-900 dark:bg-accent-950"
     >
-      <span class="grid size-9 shrink-0 place-items-center rounded-[0.8rem_0.25rem] bg-accent-400 text-accent-950">
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-[0.8rem_0.25rem] bg-accent-400 text-accent-950"
+      >
         <i class="pi pi-gift text-sm" />
       </span>
       <p class="text-sm font-semibold text-accent-900 dark:text-accent-200">
@@ -22,7 +24,9 @@
     <!-- Prénom + Nom -->
     <div class="grid gap-5 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <label for="register-first-name" class="text-sm font-semibold text-ink">Prénom</label>
+        <label for="register-first-name" class="text-sm font-semibold text-ink"
+          >Prénom</label
+        >
         <InputText
           id="register-first-name"
           name="first_name"
@@ -31,13 +35,20 @@
           fluid
           :invalid="$form.first_name?.invalid"
         />
-        <Message v-if="$form.first_name?.invalid" severity="error" size="small" variant="simple">
+        <Message
+          v-if="$form.first_name?.invalid"
+          severity="error"
+          size="small"
+          variant="simple"
+        >
           {{ $form.first_name.error.message }}
         </Message>
       </div>
 
       <div class="flex flex-col gap-2">
-        <label for="register-last-name" class="text-sm font-semibold text-ink">Nom</label>
+        <label for="register-last-name" class="text-sm font-semibold text-ink"
+          >Nom</label
+        >
         <InputText
           id="register-last-name"
           name="last_name"
@@ -46,7 +57,12 @@
           fluid
           :invalid="$form.last_name?.invalid"
         />
-        <Message v-if="$form.last_name?.invalid" severity="error" size="small" variant="simple">
+        <Message
+          v-if="$form.last_name?.invalid"
+          severity="error"
+          size="small"
+          variant="simple"
+        >
           {{ $form.last_name.error.message }}
         </Message>
       </div>
@@ -55,7 +71,8 @@
     <!-- Téléphone -->
     <div class="flex flex-col gap-2">
       <label for="register-phone" class="text-sm font-semibold text-ink">
-        Téléphone <span class="font-normal text-faint">(WhatsApp de préférence)</span>
+        Téléphone
+        <span class="font-normal text-faint">(WhatsApp de préférence)</span>
       </label>
       <div class="flex gap-2">
         <Select
@@ -79,7 +96,12 @@
           :invalid="$form.phone?.invalid"
         />
       </div>
-      <Message v-if="$form.phone?.invalid" severity="error" size="small" variant="simple">
+      <Message
+        v-if="$form.phone?.invalid"
+        severity="error"
+        size="small"
+        variant="simple"
+      >
         {{ $form.phone.error.message }}
       </Message>
       <p class="text-xs text-faint">Ce numéro vous sert à vous connecter.</p>
@@ -87,7 +109,9 @@
 
     <!-- Mot de passe -->
     <div class="flex flex-col gap-2">
-      <label for="register-password" class="text-sm font-semibold text-ink">Mot de passe</label>
+      <label for="register-password" class="text-sm font-semibold text-ink"
+        >Mot de passe</label
+      >
       <Password
         input-id="register-password"
         name="password"
@@ -98,8 +122,38 @@
         fluid
         :invalid="$form.password?.invalid"
       />
-      <Message v-if="$form.password?.invalid" severity="error" size="small" variant="simple">
+      <Message
+        v-if="$form.password?.invalid"
+        severity="error"
+        size="small"
+        variant="simple"
+      >
         {{ $form.password.error.message }}
+      </Message>
+    </div>
+
+    <!-- Comment nous avez-vous connus ? (inutile si l'élève arrive par un lien de parrainage) -->
+    <div v-if="!referralCode" class="flex flex-col gap-2">
+      <label for="register-acquisition" class="text-sm font-semibold text-ink">
+        Comment nous avez-vous connus ?
+      </label>
+      <Select
+        input-id="register-acquisition"
+        name="acquisition_source"
+        :options="ACQUISITION_OPTIONS"
+        option-label="label"
+        option-value="value"
+        placeholder="Choisissez une réponse"
+        fluid
+        :invalid="$form.acquisition_source?.invalid"
+      />
+      <Message
+        v-if="$form.acquisition_source?.invalid"
+        severity="error"
+        size="small"
+        variant="simple"
+      >
+        {{ $form.acquisition_source.error.message }}
       </Message>
     </div>
 
@@ -108,8 +162,12 @@
       v-if="auth.error"
       class="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 dark:border-red-900 dark:bg-red-950"
     >
-      <i class="pi pi-exclamation-circle mt-0.5 text-red-600 dark:text-red-400" />
-      <p class="text-sm font-medium text-red-700 dark:text-red-300">{{ auth.error }}</p>
+      <i
+        class="pi pi-exclamation-circle mt-0.5 text-red-600 dark:text-red-400"
+      />
+      <p class="text-sm font-medium text-red-700 dark:text-red-300">
+        {{ auth.error }}
+      </p>
     </div>
 
     <!-- Envoi -->
@@ -143,6 +201,8 @@ import { z } from "zod";
 import { zodResolver } from "@primevue/forms/resolvers/zod";
 import { site } from "~/config/site";
 import { DIAL_CODES } from "~/utils/phone";
+import { ACQUISITION_OPTIONS } from "~/utils/acquisition";
+import type { AcquisitionSource } from "#shared/api/models/AcquisitionSource";
 
 const props = defineProps<{
   referralCode?: string | null;
@@ -169,19 +229,38 @@ const initialValues = {
   dial_code: "+237",
   phone: "",
   password: "",
+  acquisition_source: null as AcquisitionSource | null,
 };
 
 const resolver = zodResolver(
-  z.object({
-    first_name: z.string().min(2, { message: "Prénom requis (min 2 caractères)." }),
-    last_name: z.string().min(2, { message: "Nom requis (min 2 caractères)." }),
-    dial_code: z.string().min(2),
-    phone: z
-      .string()
-      .min(1, { message: "Le numéro de téléphone est obligatoire." })
-      .regex(PHONE_INPUT_REGEX, { message: "Numéro de téléphone invalide." }),
-    password: z.string().min(8, { message: "Mot de passe min 8 caractères." }),
-  }),
+  z
+    .object({
+      first_name: z
+        .string()
+        .min(2, { message: "Prénom requis (min 2 caractères)." }),
+      last_name: z
+        .string()
+        .min(2, { message: "Nom requis (min 2 caractères)." }),
+      dial_code: z.string().min(2),
+      phone: z
+        .string()
+        .min(1, { message: "Le numéro de téléphone est obligatoire." })
+        .regex(PHONE_INPUT_REGEX, { message: "Numéro de téléphone invalide." }),
+      password: z
+        .string()
+        .min(8, { message: "Mot de passe min 8 caractères." }),
+      acquisition_source: z.string().nullable().optional(),
+    })
+    .superRefine((v, ctx) => {
+      // Obligatoire, sauf pour un élève venu par un lien de parrainage
+      if (!props.referralCode && !v.acquisition_source) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["acquisition_source"],
+          message: "Dites-nous comment vous nous avez connus.",
+        });
+      }
+    }),
 );
 
 async function onSubmit({
@@ -195,10 +274,17 @@ async function onSubmit({
     dial_code?: string;
     phone?: string;
     password?: string;
+    acquisition_source?: AcquisitionSource | null;
   };
 }) {
   if (!valid) return;
-  if (!values.first_name || !values.last_name || !values.phone || !values.password) return;
+  if (
+    !values.first_name ||
+    !values.last_name ||
+    !values.phone ||
+    !values.password
+  )
+    return;
 
   try {
     await auth.register({
@@ -207,6 +293,9 @@ async function onSubmit({
       phone: buildPhone(values.dial_code || "+237", values.phone),
       password: values.password,
       referral_code: props.referralCode || undefined,
+      acquisition_source: props.referralCode
+        ? undefined
+        : values.acquisition_source,
     });
     toast.add({
       severity: "success",

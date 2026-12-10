@@ -1,0 +1,65 @@
+{
+  "notion": "homophones",
+  "family": "orthographe",
+  "free_preview": true,
+  "title": "Homophones : a/à, ou/où, et/est, on/ont, ces/ses",
+  "duration_minutes": 5,
+  "rule": [
+    "« a » est le verbe avoir (on peut dire « avait ») ; « à » est une préposition.",
+    "« ou » veut dire « ou bien » ; « où » indique un lieu ou un moment.",
+    "« et » relie deux mots (« et puis ») ; « est » est le verbe être (on peut dire « était »).",
+    "« on » est un pronom sujet (on peut dire « il ») ; « ont » est le verbe avoir (on peut dire « avaient »).",
+    "« ces » veut dire « ceux-là » ; « ses » veut dire « les siens », à lui ou à elle."
+  ],
+  "examples": [
+    {
+      "wrong": "Je vous invite a la fête.",
+      "right": "Je vous invite à la fête.",
+      "why": "On ne peut pas dire « je vous invite avait la fête » : c'est la préposition « à »."
+    },
+    {
+      "wrong": "La ville ou j'habite est calme.",
+      "right": "La ville où j'habite est calme.",
+      "why": "Il s'agit d'un lieu : « où »."
+    },
+    {
+      "wrong": "Mes amis on préparé un gâteau.",
+      "right": "Mes amis ont préparé un gâteau.",
+      "why": "On peut dire « avaient préparé » : c'est le verbe avoir, « ont »."
+    }
+  ],
+  "trap": "Devant un lieu ou un moment, on trouve souvent « à » ou « où » : « à Yaoundé », « le jour où ».",
+  "tip": "Mettez le verbe à l'imparfait : « a » devient « avait », « est » devient « était », « ont » devient « avaient ». Si la phrase garde son sens, c'est le verbe.",
+  "exercises": [
+    {
+      "question": "Il ___ trois enfants.",
+      "options": ["a", "à"],
+      "answer": 0,
+      "explanation": "On peut dire « il avait trois enfants » : verbe avoir, « a »."
+    },
+    {
+      "question": "Le restaurant ___ nous avons dîné était excellent.",
+      "options": ["ou", "où"],
+      "answer": 1,
+      "explanation": "Il s'agit d'un lieu : « où »."
+    },
+    {
+      "question": "Ma sœur ___ ma mère sont arrivées.",
+      "options": ["est", "et"],
+      "answer": 1,
+      "explanation": "« et » relie deux personnes : ma sœur et ma mère."
+    },
+    {
+      "question": "Les enfants ___ joué toute la journée.",
+      "options": ["on", "ont"],
+      "answer": 1,
+      "explanation": "On peut dire « avaient joué » : verbe avoir, « ont »."
+    },
+    {
+      "question": "Elle a oublié ___ clés chez elle.",
+      "options": ["ces", "ses"],
+      "answer": 1,
+      "explanation": "Ce sont les siennes : « ses »."
+    }
+  ]
+}

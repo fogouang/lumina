@@ -1,0 +1,63 @@
+{
+  "notion": "connecteurs",
+  "family": "style",
+  "free_preview": true,
+  "title": "Les connecteurs logiques",
+  "duration_minutes": 5,
+  "rule": [
+    "Pour organiser : d'abord, tout d'abord, ensuite, puis, de plus, en outre, enfin.",
+    "Pour expliquer ou tirer une conséquence : car, parce que, en effet (une explication) ; donc, ainsi, par conséquent (une conséquence) ; en conclusion, en somme (la fin).",
+    "Pour opposer ou nuancer : mais, cependant, toutefois, en revanche, pourtant ; bien que (suivi du subjonctif) ; certes… mais."
+  ],
+  "examples": [
+    {
+      "wrong": "D'abord nous avons mangé, après nous avons dansé.",
+      "right": "D'abord, nous avons mangé ; ensuite, nous avons dansé.",
+      "why": "« Après » seul n'organise pas un texte : préférez « ensuite »."
+    },
+    {
+      "wrong": "Le train est cher, donc il est confortable.",
+      "right": "Le train est cher, mais il est confortable.",
+      "why": "Les deux idées s'opposent : il faut un connecteur d'opposition."
+    },
+    {
+      "wrong": "En effet, je ne suis pas d'accord avec ce document.",
+      "right": "Personnellement, je ne suis pas d'accord avec ce document.",
+      "why": "« En effet » explique ce qui précède : il ne peut pas ouvrir une prise de position."
+    }
+  ],
+  "trap": "Le connecteur doit correspondre au lien logique : « donc » annonce une conséquence, « en effet » une explication, « cependant » une opposition. Les placer au hasard fait perdre des points de cohésion.",
+  "tip": "Variez : n'enchaînez pas trois « et » ou trois « mais ». Un connecteur précis vaut mieux que trois connecteurs vagues.",
+  "exercises": [
+    {
+      "question": "Il pleuvait, ___ nous sommes restés à la maison.",
+      "options": ["donc", "cependant", "en effet"],
+      "answer": 0,
+      "explanation": "Rester à la maison est la conséquence de la pluie : donc."
+    },
+    {
+      "question": "J'adore cette ville ; ___, elle est trop chère pour moi.",
+      "options": ["donc", "cependant", "en effet"],
+      "answer": 1,
+      "explanation": "Les deux idées s'opposent : cependant."
+    },
+    {
+      "question": "Je recommande ce restaurant ; ___, les plats sont délicieux.",
+      "options": ["en effet", "pourtant", "donc"],
+      "answer": 0,
+      "explanation": "La deuxième phrase explique la recommandation : en effet."
+    },
+    {
+      "question": "___ le télétravail soit pratique, il peut isoler.",
+      "options": ["Bien que", "Parce que", "Donc"],
+      "answer": 0,
+      "explanation": "Une concession suivie du subjonctif (soit) : bien que."
+    },
+    {
+      "question": "Pour terminer votre texte : « ___, chacun doit trouver un équilibre. »",
+      "options": ["D'abord", "En conclusion", "Par exemple"],
+      "answer": 1,
+      "explanation": "Pour conclure : en conclusion."
+    }
+  ]
+}

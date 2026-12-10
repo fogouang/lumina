@@ -1,0 +1,63 @@
+{
+  "notion": "conjugaison_present",
+  "family": "verbes",
+  "free_preview": false,
+  "title": "Conjugaison au présent",
+  "duration_minutes": 5,
+  "rule": [
+    "Verbes en -er : -e, -es, -e, -ons, -ez, -ent (je parle, nous parlons, ils parlent).",
+    "Verbes comme finir : -is, -is, -it, -issons, -issez, -issent. Beaucoup d'autres verbes (prendre, pouvoir, vouloir, devoir…) : -s, -s, -t (ou -d), -ons, -ez, -ent (je prends, il prend ; je peux, il peut).",
+    "Irréguliers indispensables : être (je suis, nous sommes, ils sont), avoir (j'ai, nous avons, ils ont), aller (je vais, ils vont), faire (je fais, vous faites, ils font), pouvoir (je peux, ils peuvent), vouloir (je veux, ils veulent), devoir (je dois, ils doivent)."
+  ],
+  "examples": [
+    {
+      "wrong": "Je veut améliorer mon anglais.",
+      "right": "Je veux améliorer mon anglais.",
+      "why": "Vouloir : je veux, tu veux, il veut."
+    },
+    {
+      "wrong": "Je peut vous aider en français.",
+      "right": "Je peux vous aider en français.",
+      "why": "Pouvoir : je peux, tu peux, il peut."
+    },
+    {
+      "wrong": "Vous faisez du sport ?",
+      "right": "Vous faites du sport ?",
+      "why": "Faire est irrégulier : vous faites."
+    }
+  ],
+  "trap": "Avec « je » et « tu », ces verbes se terminent par -s ou -x, jamais par -t : je veux, je peux, je dois, je prends.",
+  "tip": "Le -t est réservé à « il », « elle » et « on » : il veut, elle peut, on doit.",
+  "exercises": [
+    {
+      "question": "Je ___ venir demain.",
+      "options": ["peut", "peux", "peus"],
+      "answer": 1,
+      "explanation": "Pouvoir avec « je » : je peux."
+    },
+    {
+      "question": "Nous ___ en famille le dimanche.",
+      "options": ["mangons", "mangeons", "mangent"],
+      "answer": 1,
+      "explanation": "Devant -ons, les verbes en -ger gardent le e : mangeons."
+    },
+    {
+      "question": "Vous ___ quoi ce week-end ?",
+      "options": ["faisez", "faites", "fesez"],
+      "answer": 1,
+      "explanation": "Faire est irrégulier : vous faites."
+    },
+    {
+      "question": "Ils ___ partir tôt.",
+      "options": ["doit", "doivent", "devent"],
+      "answer": 1,
+      "explanation": "Devoir avec « ils » : ils doivent."
+    },
+    {
+      "question": "Elle ___ son travail à 17 heures.",
+      "options": ["finie", "finis", "finit"],
+      "answer": 2,
+      "explanation": "Finir avec « elle » : elle finit."
+    }
+  ]
+}

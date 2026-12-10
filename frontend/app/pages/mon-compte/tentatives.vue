@@ -20,7 +20,11 @@
           {{ f.label }}
           <span
             class="rounded-full px-2 py-0.5 text-xs"
-            :class="activeFilter === f.value ? 'bg-white/20 text-white' : 'bg-card-2 text-faint'"
+            :class="
+              activeFilter === f.value
+                ? 'bg-white/20 text-white'
+                : 'bg-card-2 text-faint'
+            "
           >
             {{ filterCount(f.value) }}
           </span>
@@ -33,8 +37,13 @@
       </div>
 
       <!-- Vide -->
-      <div v-else-if="!filteredGroups.length" class="flex flex-col items-center gap-3 py-12 text-center">
-        <span class="grid size-14 place-items-center rounded-leaf bg-card-2 text-faint">
+      <div
+        v-else-if="!filteredGroups.length"
+        class="flex flex-col items-center gap-3 py-12 text-center"
+      >
+        <span
+          class="grid size-14 place-items-center rounded-leaf bg-card-2 text-faint"
+        >
           <i class="pi pi-inbox text-xl" />
         </span>
         <p class="font-semibold text-ink">Aucune tentative trouvée</p>
@@ -68,16 +77,24 @@
             @click="toggleGroup(group.seriesId)"
           >
             <div class="flex items-center gap-4">
-              <span class="grid size-11 shrink-0 place-items-center rounded-leaf bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
+              <span
+                class="grid size-11 shrink-0 place-items-center rounded-leaf bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"
+              >
                 <i class="pi pi-book" />
               </span>
               <div>
-                <p class="font-heading font-bold text-ink">Série {{ group.seriesNumber ?? "-" }}</p>
+                <p class="font-heading font-bold text-ink">
+                  Série {{ group.seriesNumber ?? "-" }}
+                </p>
                 <p class="mt-0.5 text-sm text-faint">
-                  {{ group.totalAttempts }} tentative{{ group.totalAttempts > 1 ? "s" : "" }}
+                  {{ group.totalAttempts }} tentative{{
+                    group.totalAttempts > 1 ? "s" : ""
+                  }}
                   <template v-if="group.bestScore !== null">
                     · Meilleur score :
-                    <strong class="font-semibold text-ink">{{ group.bestScore }}/699</strong>
+                    <strong class="font-semibold text-ink"
+                      >{{ group.bestScore }}/699</strong
+                    >
                   </template>
                 </p>
               </div>
@@ -93,7 +110,14 @@
                     : 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
                 "
               >
-                <i :class="[group.progressDelta >= 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down', 'text-[0.6rem]']" />
+                <i
+                  :class="[
+                    group.progressDelta >= 0
+                      ? 'pi pi-arrow-up'
+                      : 'pi pi-arrow-down',
+                    'text-[0.6rem]',
+                  ]"
+                />
                 {{ Math.abs(group.progressDelta) }} pts
               </span>
               <Tag
@@ -103,32 +127,53 @@
               />
               <i
                 class="pi pi-angle-down text-faint transition-transform duration-300 ease-spring"
-                :class="expandedGroups.includes(group.seriesId) ? 'rotate-180' : ''"
+                :class="
+                  expandedGroups.includes(group.seriesId) ? 'rotate-180' : ''
+                "
               />
             </div>
           </button>
 
           <!-- Tentatives (seulement celles qui correspondent au filtre) -->
-          <div v-if="expandedGroups.includes(group.seriesId)" class="border-t border-line bg-canvas/60 p-2">
+          <div
+            v-if="expandedGroups.includes(group.seriesId)"
+            class="border-t border-line bg-canvas/60 p-2"
+          >
             <div
               v-for="attempt in group.attempts"
               :key="attempt.id"
               class="flex flex-col gap-3 rounded-xl p-3 transition-colors hover:bg-card sm:flex-row sm:items-center"
             >
-              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-card-2 font-heading text-xs font-bold text-muted">
+              <span
+                class="grid size-9 shrink-0 place-items-center rounded-lg bg-card-2 font-heading text-xs font-bold text-muted"
+              >
                 T{{ attempt.number }}
               </span>
 
-              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm text-faint">
-                <Tag :value="statusLabel(attempt.status)" :severity="statusSeverity(attempt.status)" rounded />
-                <span v-if="attempt.oral_score || attempt.written_score" class="font-heading font-bold text-ink">
-                  {{ (attempt.oral_score ?? 0) + (attempt.written_score ?? 0) }}/699
+              <div
+                class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm text-faint"
+              >
+                <Tag
+                  :value="statusLabel(attempt.status)"
+                  :severity="statusSeverity(attempt.status)"
+                  rounded
+                />
+                <span
+                  v-if="attempt.oral_score || attempt.written_score"
+                  class="font-heading font-bold text-ink"
+                >
+                  {{
+                    (attempt.oral_score ?? 0) + (attempt.written_score ?? 0)
+                  }}/699
                 </span>
                 <span class="inline-flex items-center gap-1">
                   <i class="pi pi-calendar text-[0.7rem]" />
                   {{ formatDate(attempt.started_at) }}
                 </span>
-                <span v-if="attempt.completed_at && attempt.status === 'completed'" class="inline-flex items-center gap-1">
+                <span
+                  v-if="attempt.completed_at && attempt.status === 'completed'"
+                  class="inline-flex items-center gap-1"
+                >
                   <i class="pi pi-clock text-[0.7rem]" />
                   {{ duration(attempt.started_at, attempt.completed_at) }}
                 </span>
@@ -164,7 +209,7 @@
     </div>
 
     <div class="account-section">
-      <ExpressionecriteHistory />
+      <ExpressionEcriteHistory />
     </div>
   </div>
 </template>
@@ -173,6 +218,7 @@
 import type { ExamAttemptResponse } from "#shared/api/models/ExamAttemptResponse";
 import type { SuccessResponse_list_ExamAttemptResponse__ } from "#shared/api/models/SuccessResponse_list_ExamAttemptResponse__";
 import { site } from "~/config/site";
+import ExpressionEcriteHistory from "~/components/ExpressionEcritehistory.vue";
 
 definePageMeta({ layout: "account", middleware: "auth" });
 
@@ -188,7 +234,10 @@ const activeFilter = ref<FilterValue>("all");
 
 onMounted(async () => {
   try {
-    const res = await get<SuccessResponse_list_ExamAttemptResponse__>("/v1/exam-attempts");
+    const res =
+      await get<SuccessResponse_list_ExamAttemptResponse__>(
+        "/v1/exam-attempts",
+      );
     attempts.value = res.data ?? [];
     // Déplie le premier groupe par défaut
     const firstGroup = groups.value[0];
@@ -206,40 +255,49 @@ const groups = computed(() => {
     map.get(a.series_id)!.push(a);
   }
 
-  return Array.from(map.entries())
-    .map(([seriesId, list]) => {
-      // Plus récente en premier ; numéro fixe : T1 = la plus ancienne
-      const sorted = [...list].sort(
-        (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
-      );
-      const numbered: NumberedAttempt[] = sorted.map((a, idx) => ({
-        ...a,
-        number: sorted.length - idx,
-      }));
+  return (
+    Array.from(map.entries())
+      .map(([seriesId, list]) => {
+        // Plus récente en premier ; numéro fixe : T1 = la plus ancienne
+        const sorted = [...list].sort(
+          (a, b) =>
+            new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
+        );
+        const numbered: NumberedAttempt[] = sorted.map((a, idx) => ({
+          ...a,
+          number: sorted.length - idx,
+        }));
 
-      const scores = numbered
-        .filter((a) => a.status === "completed")
-        .map((a) => (a.oral_score ?? 0) + (a.written_score ?? 0));
+        const scores = numbered
+          .filter((a) => a.status === "completed")
+          .map((a) => (a.oral_score ?? 0) + (a.written_score ?? 0));
 
-      const bestScore = scores.length ? Math.max(...scores) : null;
-      const latestScore = scores[0] ?? null;
-      const previousScore = scores[1] ?? null;
-      const progressDelta =
-        latestScore !== null && previousScore !== null ? latestScore - previousScore : null;
+        const bestScore = scores.length ? Math.max(...scores) : null;
+        const latestScore = scores[0] ?? null;
+        const previousScore = scores[1] ?? null;
+        const progressDelta =
+          latestScore !== null && previousScore !== null
+            ? latestScore - previousScore
+            : null;
 
-      return {
-        seriesId,
-        seriesNumber: numbered[0]?.series_number ?? null,
-        attempts: numbered,
-        totalAttempts: numbered.length,
-        latestStatus: numbered[0]?.status ?? "abandoned",
-        latestStartedAt: numbered[0]?.started_at ?? "",
-        bestScore,
-        progressDelta,
-      };
-    })
-    // Séries les plus récemment travaillées en premier
-    .sort((a, b) => new Date(b.latestStartedAt).getTime() - new Date(a.latestStartedAt).getTime());
+        return {
+          seriesId,
+          seriesNumber: numbered[0]?.series_number ?? null,
+          attempts: numbered,
+          totalAttempts: numbered.length,
+          latestStatus: numbered[0]?.status ?? "abandoned",
+          latestStartedAt: numbered[0]?.started_at ?? "",
+          bestScore,
+          progressDelta,
+        };
+      })
+      // Séries les plus récemment travaillées en premier
+      .sort(
+        (a, b) =>
+          new Date(b.latestStartedAt).getTime() -
+          new Date(a.latestStartedAt).getTime(),
+      )
+  );
 });
 
 // ── Filtres (sur les tentatives, pas sur les séries) ──────────
@@ -286,10 +344,17 @@ function toggleGroup(id: string) {
 
 // ── Helpers ───────────────────────────────────────────────────
 function statusLabel(s: string) {
-  return { in_progress: "En cours", completed: "Terminé", abandoned: "Abandonné" }[s] ?? s;
+  return (
+    { in_progress: "En cours", completed: "Terminé", abandoned: "Abandonné" }[
+      s
+    ] ?? s
+  );
 }
 function statusSeverity(s: string) {
-  return { in_progress: "warning", completed: "success", abandoned: "danger" }[s] ?? "secondary";
+  return (
+    { in_progress: "warning", completed: "success", abandoned: "danger" }[s] ??
+    "secondary"
+  );
 }
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString("fr-FR", {
@@ -299,7 +364,9 @@ function formatDate(d: string) {
   });
 }
 function duration(start: string, end: string): string {
-  const diff = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 1000);
+  const diff = Math.round(
+    (new Date(end).getTime() - new Date(start).getTime()) / 1000,
+  );
   const m = Math.floor(diff / 60);
   const s = diff % 60;
   return `${m}min ${s}s`;

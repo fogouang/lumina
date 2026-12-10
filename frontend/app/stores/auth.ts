@@ -51,11 +51,14 @@ export const useAuthStore = defineStore("auth", () => {
 
   async function register(payload: RegisterRequest): Promise<void> {
     const { post } = useApi();
+    const { track } = useTrack();
     loading.value = true;
     error.value = null;
     try {
       const res = await post<any>("/v1/auth/register", payload);
       user.value = res.data?.user ?? res.data ?? null;
+      // Statistiques : une inscription réussie (Umami)
+      track("signup");
       navigateTo("/mon-compte");
     } catch (err: unknown) {
       error.value = extractError(err);

@@ -1,0 +1,67 @@
+{
+  "notion": "registre",
+  "family": "style",
+  "free_preview": false,
+  "title": "Le registre : tu ou vous",
+  "duration_minutes": 4,
+  "rule": [
+    "« tu » pour une personne proche : un ami, un membre de la famille, un collègue que l'on connaît bien. « vous » pour un inconnu, un professeur, un propriétaire, un client ou un service.",
+    "Pour plusieurs personnes, on emploie toujours « vous », même entre amis : « Salut à tous, je vous invite… ».",
+    "Le registre choisi reste le même du début à la fin : salutation, verbes, possessifs (ton, votre), impératifs (viens, venez) et formule de fin."
+  ],
+  "examples": [
+    {
+      "wrong": "Bonjour Madame, peux-tu m'envoyer les documents ?",
+      "right": "Bonjour Madame, pourriez-vous m'envoyer les documents ?",
+      "why": "« Madame » appelle le vouvoiement, idéalement avec un conditionnel de politesse."
+    },
+    {
+      "wrong": "Salut Julie, est-ce que vous pourriez m'aider ?",
+      "right": "Salut Julie, est-ce que tu pourrais m'aider ?",
+      "why": "Avec une amie, on tutoie du début à la fin."
+    },
+    {
+      "wrong": "Chers amis, n'oublie pas ton cadeau !",
+      "right": "Chers amis, n'oubliez pas votre cadeau !",
+      "why": "Plusieurs destinataires : « vous », pour le verbe comme pour le possessif."
+    }
+  ],
+  "trap": "Le mélange se cache dans les petits mots : un « ton » au milieu d'un message au « vous », ou un impératif à la mauvaise personne (« viens » au lieu de « venez »).",
+  "tip": "Avant d'écrire, notez « TU » ou « VOUS » en haut de votre brouillon. À la relecture, vérifiez chaque verbe, chaque possessif et chaque impératif.",
+  "exercises": [
+    {
+      "question": "Vous écrivez à votre propriétaire. Quelle formule convient ?",
+      "options": ["Salut, tu vas bien ?", "Bonjour Monsieur, j'espère que vous allez bien."],
+      "answer": 1,
+      "explanation": "Avec un propriétaire, on vouvoie."
+    },
+    {
+      "question": "Vous écrivez à votre meilleure amie. Quelle phrase convient ?",
+      "options": ["Pourriez-vous me répondre avant samedi ?", "Est-ce que tu peux me répondre avant samedi ?"],
+      "answer": 1,
+      "explanation": "Avec une amie proche, on tutoie."
+    },
+    {
+      "question": "Message à plusieurs amis : « N'___ pas d'apporter un dessert ! »",
+      "options": ["oublie", "oubliez"],
+      "answer": 1,
+      "explanation": "Plusieurs destinataires : impératif à la deuxième personne du pluriel, oubliez."
+    },
+    {
+      "question": "Message à votre professeure : « Je vous remercie pour ___ aide. »",
+      "options": ["ton", "votre"],
+      "answer": 1,
+      "explanation": "Vouvoiement : le possessif est « votre »."
+    },
+    {
+      "question": "Quelle phrase mélange les registres ?",
+      "options": [
+        "Bonjour Monsieur, je vous écris au sujet de votre annonce.",
+        "Bonjour Monsieur, je t'écris au sujet de votre annonce.",
+        "Salut Paul, je t'écris au sujet de ton annonce."
+      ],
+      "answer": 1,
+      "explanation": "« je t'écris » (tu) et « votre annonce » (vous) dans la même phrase."
+    }
+  ]
+}

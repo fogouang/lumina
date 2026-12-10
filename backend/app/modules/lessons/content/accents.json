@@ -1,0 +1,63 @@
+{
+  "notion": "accents",
+  "family": "orthographe",
+  "free_preview": false,
+  "title": "Les accents",
+  "duration_minutes": 3,
+  "rule": [
+    "L'accent aigu (é) se prononce comme dans « été ». Il marque notamment le participe passé des verbes en -er : « j'ai mangé ».",
+    "L'accent grave (è, à, ù) : « è » s'entend comme dans « mère » ; sur « à » et « où », il distingue des mots différents : a/à, ou/où.",
+    "L'accent circonflexe (â, ê, î, ô, û) apparaît dans des mots fréquents : « fête », « même », « être », « forêt », « goût », « coût », « hôpital »."
+  ],
+  "examples": [
+    {
+      "wrong": "Je suis tres interesse par votre offre.",
+      "right": "Je suis très intéressé par votre offre.",
+      "why": "« très » prend un accent grave, « intéressé » deux accents aigus."
+    },
+    {
+      "wrong": "C'etait une belle fete.",
+      "right": "C'était une belle fête.",
+      "why": "« était » prend un accent aigu, « fête » un accent circonflexe."
+    },
+    {
+      "wrong": "Tu as beaucoup de gout.",
+      "right": "Tu as beaucoup de goût.",
+      "why": "« goût » prend un accent circonflexe."
+    }
+  ],
+  "trap": "Les majuscules gardent leurs accents : « À bientôt », « École », « État ».",
+  "tip": "Entre é et è, prononcez le mot : « é » est fermé (été, café), « è » est ouvert (mère, très).",
+  "exercises": [
+    {
+      "question": "Nous avons ___ une soirée inoubliable.",
+      "options": ["passe", "passé", "passè"],
+      "answer": 1,
+      "explanation": "Participe passé d'un verbe en -er : passé."
+    },
+    {
+      "question": "Mon ___ habite à Bafoussam.",
+      "options": ["frére", "frère", "frere"],
+      "answer": 1,
+      "explanation": "Le « e » est ouvert : accent grave, frère."
+    },
+    {
+      "question": "C'était une belle ___ de famille.",
+      "options": ["fete", "fète", "fête"],
+      "answer": 2,
+      "explanation": "Fête prend un accent circonflexe."
+    },
+    {
+      "question": "Il habite ___ Yaoundé.",
+      "options": ["a", "à"],
+      "answer": 1,
+      "explanation": "Préposition devant un lieu : à."
+    },
+    {
+      "question": "Le ___ du billet était très élevé.",
+      "options": ["cout", "coût", "coùt"],
+      "answer": 1,
+      "explanation": "Coût prend un accent circonflexe."
+    }
+  ]
+}

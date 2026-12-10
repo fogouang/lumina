@@ -8,7 +8,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 
 from app.modules.users.phone import normalize_phone
-from app.shared.enums import UserRole
+from app.shared.enums import UserRole,AcquisitionSource
 from app.shared.schemas.base import BaseSchema
 
 
@@ -22,6 +22,9 @@ class RegisterRequest(BaseSchema):
     first_name: str = Field(..., min_length=2, max_length=100, description="Prénom")
     last_name: str = Field(..., min_length=2, max_length=100, description="Nom")
     referral_code: str | None = Field(None, description="Code de parrainage (optionnel)")
+    acquisition_source: AcquisitionSource | None = Field(
+        None, description="Comment l'utilisateur a connu la plateforme"
+    )
 
     @field_validator("phone")
     @classmethod

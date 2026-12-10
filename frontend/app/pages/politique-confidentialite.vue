@@ -1,133 +1,120 @@
 <script setup lang="ts">
 import type { LegalSection } from "~/types/legal";
 import { site } from "~/config/site";
+import { pageSeo } from "~/data/seo";
 
 definePageMeta({ navbarOverlay: true });
 
 const sections: LegalSection[] = [
   {
-    title: "1. Objet",
-    intro: `Les présentes Conditions Générales régissent l'accès et l'utilisation de la plateforme ${site.name}, ainsi que les modalités de souscription aux services proposés. Toute utilisation du Service implique l'acceptation sans réserve des présentes conditions.`,
+    title: "1. Introduction",
+    intro: `La présente Politique de confidentialité décrit la manière dont ${site.name} collecte, utilise, protège et traite les données personnelles des utilisateurs lorsqu'ils accèdent à notre plateforme de formation en ligne. En utilisant notre site et nos services, vous acceptez les pratiques décrites dans la présente politique.`,
   },
   {
     title: "2. Définitions",
     items: [
-      `<strong>Plateforme / Société :</strong> ${site.name}`,
-      "<strong>Service :</strong> plateforme de formation en ligne accessible via le site",
-      "<strong>Utilisateur :</strong> toute personne accédant au Service",
-      "<strong>Abonnement :</strong> accès payant aux contenus et fonctionnalités",
-      "<strong>Contenus :</strong> cours, vidéos, exercices, supports pédagogiques",
+      `<strong>Plateforme / Société :</strong> désigne ${site.name}.`,
+      `<strong>Service :</strong> désigne ${site.name} accessible via le site web.`,
+      "<strong>Utilisateur :</strong> désigne toute personne accédant ou utilisant le Service.",
+      "<strong>Données personnelles :</strong> toute information permettant d'identifier directement ou indirectement un utilisateur.",
     ],
   },
   {
-    title: "3. Accès au service",
-    intro:
-      "L'accès au Service est réservé aux utilisateurs disposant d'un compte personnel. L'utilisateur s'engage à fournir des informations exactes et à maintenir la confidentialité de ses identifiants.",
+    title: "3. Données collectées",
+    subs: [
+      {
+        title: "3.1 Données fournies par l'utilisateur",
+        items: [
+          "Nom et prénom",
+          "Adresse e-mail",
+          "Numéro de téléphone",
+          "Informations de connexion (identifiant, mot de passe chiffré)",
+          "Informations liées aux abonnements et paiements",
+        ],
+      },
+      {
+        title: "3.2 Données collectées automatiquement",
+        items: [
+          "Adresse IP",
+          "Type d'appareil et de navigateur",
+          "Pages visitées",
+          "Durée des sessions",
+          "Données de navigation et de performance",
+        ],
+      },
+    ],
   },
   {
-    title: "4. Conditions d'inscription",
+    title: "4. Utilisation des données",
+    intro: "Les données collectées sont utilisées pour :",
     items: [
-      "L'inscription est ouverte aux personnes âgées d'au moins 16 ans",
-      "Un seul compte par utilisateur est autorisé",
-      "Le partage de compte est strictement interdit",
+      "Fournir et maintenir le Service",
+      "Gérer les comptes utilisateurs",
+      "Traiter les abonnements et paiements",
+      "Améliorer l'expérience utilisateur",
+      "Assurer la sécurité de la plateforme",
+      "Communiquer avec les utilisateurs",
+      "Respecter les obligations légales et réglementaires",
     ],
   },
   {
-    title: "5. Description des services",
-    intro: "La plateforme propose des contenus pédagogiques numériques accessibles :",
-    items: [
-      "Via une version gratuite (si applicable)",
-      "Via des abonnements payants donnant accès à des contenus premium",
-    ],
-    outro: "Les contenus sont fournis à titre pédagogique et peuvent évoluer.",
-  },
-  {
-    title: "6. Abonnements et paiements",
-    items: [
-      "Les abonnements sont facturés selon les tarifs affichés",
-      "Le paiement est exigible à la souscription",
-      "Les moyens de paiement acceptés sont indiqués sur la plateforme",
-      "Toute souscription donne accès immédiat au Service",
-    ],
-  },
-  {
-    title: "7. Droit de rétractation et remboursement",
+    title: "5. Cookies et technologies similaires",
     intro:
-      "Les conditions de rétractation et de remboursement sont définies dans une page dédiée : Politique de remboursement et d'annulation.",
-    outro:
-      "En validant le paiement, l'utilisateur reconnaît que l'exécution du service commence immédiatement.",
+      "La plateforme peut utiliser des cookies et technologies similaires afin de garantir le bon fonctionnement du site, analyser l'utilisation du Service et améliorer les performances et le contenu. L'utilisateur peut configurer son navigateur pour refuser les cookies. Toutefois, certaines fonctionnalités du site peuvent être limitées.",
   },
   {
-    title: "8. Utilisation autorisée",
-    intro: "L'utilisateur s'engage à :",
+    title: "6. Partage des données",
+    intro: "Les données personnelles peuvent être partagées uniquement avec :",
     items: [
-      "Utiliser le Service à des fins personnelles et légales",
-      "Ne pas copier, revendre ou diffuser les contenus",
-      "Respecter les règles de bonne conduite sur la plateforme",
+      "Des prestataires techniques (hébergement, paiement, emailing)",
+      "Des partenaires strictement nécessaires au fonctionnement du Service",
+      "Les autorités compétentes lorsque la loi l'exige",
     ],
+    outro: "Aucune donnée personnelle n'est vendue à des tiers.",
   },
   {
-    title: "9. Interdictions",
-    intro: "Il est strictement interdit :",
+    title: "7. Conservation des données",
+    intro:
+      "Les données personnelles sont conservées uniquement pendant la durée nécessaire à la fourniture du Service, au respect des obligations légales et à la gestion des relations contractuelles.",
+  },
+  {
+    title: "8. Sécurité des données",
+    intro:
+      "Nous mettons en œuvre des mesures techniques et organisationnelles raisonnables afin de protéger les données personnelles contre l'accès non autorisé, la perte, l'altération ou la divulgation. Cependant, aucun système de transmission ou de stockage électronique n'est totalement sécurisé.",
+  },
+  {
+    title: "9. Droits des utilisateurs",
+    intro:
+      "Conformément à la législation applicable, l'utilisateur dispose notamment des droits suivants :",
     items: [
-      "De partager ou vendre l'accès à son compte",
-      "De tenter de contourner les systèmes de sécurité",
-      "D'utiliser le Service à des fins frauduleuses",
-      "De porter atteinte aux droits de la plateforme ou des autres utilisateurs",
+      "Droit d'accès à ses données",
+      "Droit de rectification",
+      "Droit de suppression",
+      "Droit d'opposition ou de limitation du traitement",
     ],
-    warning:
-      "Toute violation peut entraîner la suspension ou la suppression du compte, sans remboursement.",
+    outro: "Toute demande peut être adressée via les coordonnées indiquées ci-dessous.",
   },
   {
-    title: "10. Propriété intellectuelle",
+    title: "10. Confidentialité des mineurs",
     intro:
-      "L'ensemble des contenus présents sur la plateforme est protégé par les lois relatives à la propriété intellectuelle. Toute reproduction ou exploitation non autorisée est interdite.",
+      "Le Service n'est pas destiné aux personnes âgées de moins de 16 ans. Nous ne collectons pas sciemment de données personnelles concernant des mineurs.",
   },
   {
-    title: "11. Responsabilité",
+    title: "11. Modification de la politique",
     intro:
-      "La plateforme s'efforce d'assurer un accès continu au Service, mais ne garantit pas l'absence d'interruptions ou d'erreurs. La responsabilité de la Société ne saurait être engagée en cas de :",
-    items: [
-      "Panne technique",
-      "Force majeure",
-      "Mauvaise utilisation du Service par l'utilisateur",
-    ],
-  },
-  {
-    title: "12. Données personnelles",
-    intro:
-      "Les données personnelles sont traitées conformément à la Politique de confidentialité disponible sur le site.",
-  },
-  {
-    title: "13. Suspension et résiliation",
-    intro: "La Société se réserve le droit de suspendre ou résilier un compte :",
-    items: [
-      "En cas de non-respect des présentes conditions",
-      "En cas d'activité frauduleuse",
-      "Sans préavis si nécessaire",
-    ],
-  },
-  {
-    title: "14. Modification des conditions",
-    intro:
-      "La Société peut modifier les présentes Conditions à tout moment. Les nouvelles versions s'appliquent dès leur publication sur le site.",
-  },
-  {
-    title: "15. Droit applicable et juridiction",
-    intro:
-      "Les présentes Conditions sont régies par le droit camerounais. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.",
+      "Nous nous réservons le droit de modifier la présente Politique de confidentialité à tout moment. Les modifications prennent effet dès leur publication sur le site. La date de mise à jour sera indiquée en haut de la page.",
   },
 ];
 
-useHead({ title: `Conditions Générales | ${site.name}` });
+usePageSeo(pageSeo.confidentialite);
 </script>
 
 <template>
   <LegalDocument
-    title="Conditions Générales d'Utilisation"
-    highlight="et de Vente"
-    :subtitle="`Plateforme ${site.name}`"
+    title="Politique de"
+    highlight="confidentialité"
+    subtitle="Dernière mise à jour : Janvier 2026"
     :sections="sections"
-    contact-intro="Pour toute question relative aux présentes Conditions, vous pouvez nous contacter :"
+    contact-intro="Pour toute question relative à cette Politique de confidentialité ou à vos données personnelles, vous pouvez nous contacter :"
   />
 </template>

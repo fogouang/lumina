@@ -5,8 +5,10 @@
 export type WrittenAttemptHistoryItem = {
     attempt_id: string;
     series_id: (string | null);
-    overall_score: number;
-    cecrl_level: string;
+    overall_score?: (number | null);
+    cecrl_level?: (string | null);
+    source?: string;
+    series_number?: (number | null);
     created_at: string;
 };
 

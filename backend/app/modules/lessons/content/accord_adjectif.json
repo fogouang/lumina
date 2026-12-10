@@ -1,0 +1,63 @@
+{
+  "notion": "accord_adjectif",
+  "family": "accords",
+  "free_preview": false,
+  "title": "Accord de l'adjectif",
+  "duration_minutes": 4,
+  "rule": [
+    "L'adjectif s'accorde en genre et en nombre avec le nom qu'il qualifie : « un repas délicieux », « des fêtes joyeuses ».",
+    "Au féminin, on ajoute en général -e (grand → grande). Formes à connaître : beau → belle, nouveau → nouvelle, vieux → vieille, bon → bonne, gentil → gentille, local → locale, européen → européenne.",
+    "Au pluriel, on ajoute en général -s. Les adjectifs en -al font souvent -aux (local → locaux), ceux en -eau font -eaux (beau → beaux)."
+  ],
+  "examples": [
+    {
+      "wrong": "L'ambiance était très joyeux.",
+      "right": "L'ambiance était très joyeuse.",
+      "why": "« L'ambiance » est féminin : joyeuse."
+    },
+    {
+      "wrong": "Les rues sont devenues des espaces agréable.",
+      "right": "Les rues sont devenues des espaces agréables.",
+      "why": "« Espaces » est au pluriel : agréables."
+    },
+    {
+      "wrong": "Il faut soutenir l'économie local.",
+      "right": "Il faut soutenir l'économie locale.",
+      "why": "« L'économie » est féminin : locale."
+    }
+  ],
+  "trap": "L'adjectif s'accorde même quand il est loin du nom : « Cette journée, bien organisée et gratuite, était parfaite ».",
+  "tip": "Retrouvez le nom que l'adjectif décrit, puis demandez-vous : masculin ou féminin ? singulier ou pluriel ?",
+  "exercises": [
+    {
+      "question": "Nous avons visité plusieurs villes ___.",
+      "options": ["européens", "européennes", "européenne"],
+      "answer": 1,
+      "explanation": "« Villes » est féminin pluriel : européennes."
+    },
+    {
+      "question": "C'était une ___ expérience.",
+      "options": ["beau", "bel", "belle"],
+      "answer": 2,
+      "explanation": "« Expérience » est féminin : belle."
+    },
+    {
+      "question": "Les commerçants ___ sont inquiets.",
+      "options": ["locals", "locaux", "locales"],
+      "answer": 1,
+      "explanation": "Masculin pluriel d'un adjectif en -al : locaux."
+    },
+    {
+      "question": "Ma voisine est très ___.",
+      "options": ["gentil", "gentile", "gentille"],
+      "answer": 2,
+      "explanation": "Le féminin de gentil double le l : gentille."
+    },
+    {
+      "question": "Ces produits sont de ___ qualité.",
+      "options": ["meilleur", "meilleure", "meilleurs"],
+      "answer": 1,
+      "explanation": "« Qualité » est féminin singulier : meilleure."
+    }
+  ]
+}

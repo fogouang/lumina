@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import { site } from "~/config/site";
+import { landing } from "~/data/landing";
 
-const { openLogin } = useAuthModal();
-
-const stats = [
-  { value: "3K+", label: "Candidats" },
-  { value: "4", label: "Modules" },
-  { value: "5K+", label: "Tests réalisés" },
-];
+const { hero } = landing;
 
 // Versions claires des variables du design system, pour le fond sombre du hero
 const darkSurfaceVars = {
@@ -24,13 +19,17 @@ const darkSurfaceVars = {
     <!-- Image de fond -->
     <div class="absolute inset-0 -z-10">
       <img
-        src="/images/hero.jpg"
+        src="/images/hero.webp"
         alt=""
+        width="1920"
+        height="1280"
+        fetchpriority="high"
+        decoding="async"
         class="hero-zoom h-full w-full object-cover object-[70%_20%]"
       />
       <!-- Voile de marque : dense à gauche pour le texte, léger à droite pour la photo -->
       <div
-        class="absolute inset-0 bg-linear-to-r from-primary-950/95 via-primary-950/75 to-primary-950/25"
+        class="absolute inset-0 bg-linear-to-r from-primary-950/95 via-primary-950/80 to-primary-950/30"
       />
       <div
         class="absolute inset-0 bg-linear-to-t from-primary-950/60 via-transparent to-primary-950/40"
@@ -46,7 +45,7 @@ const darkSurfaceVars = {
     </div>
 
     <div
-      class="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-28 pt-32 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pt-40"
+      class="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-28 pt-32 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-8 lg:pt-40"
     >
       <!-- Texte -->
       <div>
@@ -54,102 +53,52 @@ const darkSurfaceVars = {
           v-reveal="{ delay: 100 }"
           class="mt-6 max-w-2xl font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
         >
-          Visez le score qui vous ouvre les portes du
-          <span class="text-accent-400">Canada</span>.
+          {{ hero.titleStart }}
+          <span class="text-accent-400">{{ hero.titleHighlight }}</span>
+          {{ hero.titleEnd }}
         </h1>
 
         <p
           v-reveal="{ delay: 200 }"
           class="mt-6 max-w-xl text-lg leading-relaxed text-white/80"
         >
-          Des sujets récents mis à jour chaque mois, un simulateur fidèle à
-          l'examen pour les quatre épreuves et une correction IA qui vous dit
-          exactement quoi améliorer. Le jour J, vous saurez déjà à quoi vous
-          attendre.
+          {{ hero.subtitle }}
         </p>
 
         <div
           v-reveal="{ delay: 300 }"
-          class="mt-10 flex flex-col gap-3 sm:flex-row"
+          class="mt-10 flex flex-col items-start gap-3"
         >
           <AppCta
-            to="/tarifs"
-            label="Voir les prix"
+            :to="site.primaryCta.to"
+            :label="site.primaryCta.label"
             icon="pi pi-arrow-right"
             variant="light"
           />
-          <AppCta
-            label="Pratiquer"
-            icon="pi pi-sign-in"
-            icon-pos="left"
-            variant="glass"
-            @click="openLogin()"
-          />
+          <p class="flex items-center gap-2 text-sm text-white/70">
+            <i class="pi pi-check-circle text-accent-400" />
+            {{ hero.reassurance }}
+          </p>
         </div>
 
-        <div
+        <ul
           v-reveal="{ delay: 400 }"
-          class="mt-12 max-w-md border-t border-white/20 pt-8"
+          class="mt-12 flex max-w-xl flex-wrap gap-3 border-t border-white/20 pt-8"
         >
-          <p
-            class="text-xs font-semibold uppercase tracking-widest text-white/60"
+          <li
+            v-for="chip in hero.chips"
+            :key="chip.label"
+            class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm"
           >
-            Utilisé par des milliers de candidats
-          </p>
-          <dl class="mt-4 grid grid-cols-3 gap-6">
-            <div
-              v-for="stat in stats"
-              :key="stat.label"
-              class="flex flex-col-reverse"
-            >
-              <dt class="mt-1 text-sm text-white/65">{{ stat.label }}</dt>
-              <dd class="font-heading text-3xl font-extrabold text-white">
-                {{ stat.value }}
-              </dd>
-            </div>
-          </dl>
-        </div>
+            <i :class="[chip.icon, 'text-accent-400']" />
+            {{ chip.label }}
+          </li>
+        </ul>
       </div>
 
-      <!-- Cartes en verre (desktop) -->
-      <div class="relative hidden h-full min-h-104 lg:block">
-        <div
-          v-reveal="{ from: 'right', delay: 500 }"
-          class="absolute right-0 top-8"
-        >
-          <div
-            class="animate-float flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 shadow-lift backdrop-blur-md"
-          >
-            <span
-              class="flex size-10 items-center justify-center rounded-[0.95rem_0.3rem] bg-accent-400 text-accent-950"
-            >
-              <i class="pi pi-bolt" />
-            </span>
-            <div>
-              <p class="text-xs text-white/70">Correction IA</p>
-              <p class="text-sm font-semibold text-white">Instantanée</p>
-            </div>
-          </div>
-        </div>
-
-        <div
-          v-reveal="{ from: 'right', delay: 650 }"
-          class="absolute bottom-8 right-16"
-        >
-          <div
-            class="animate-float flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 shadow-lift backdrop-blur-md [animation-delay:-2.5s]"
-          >
-            <span
-              class="flex size-10 items-center justify-center rounded-[0.95rem_0.3rem] bg-white text-primary-800"
-            >
-              <i class="pi pi-microphone" />
-            </span>
-            <div>
-              <p class="text-xs text-white/70">Expression orale</p>
-              <p class="text-sm font-semibold text-white">Évaluée en direct</p>
-            </div>
-          </div>
-        </div>
+      <!-- Aperçu d'une correction (desktop) -->
+      <div class="hidden lg:block">
+        <LandingHeroCorrectionCard v-reveal="{ from: 'right', delay: 500 }" />
       </div>
     </div>
   </section>

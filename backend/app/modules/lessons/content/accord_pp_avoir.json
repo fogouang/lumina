@@ -1,0 +1,63 @@
+{
+  "notion": "accord_pp_avoir",
+  "family": "accords",
+  "free_preview": false,
+  "title": "Accord du participe passé avec avoir",
+  "duration_minutes": 4,
+  "rule": [
+    "Avec l'auxiliaire avoir, le participe passé ne s'accorde PAS avec le sujet.",
+    "Il s'accorde avec le COD (complément d'objet direct) uniquement si ce COD est placé AVANT le verbe.",
+    "Pour trouver le COD, posez la question « quoi ? » ou « qui ? » juste après le verbe."
+  ],
+  "examples": [
+    {
+      "wrong": "Les lettres que j'ai écrit sont sur la table.",
+      "right": "Les lettres que j'ai écrites sont sur la table.",
+      "why": "J'ai écrit quoi ? « que », mis pour « les lettres » (féminin pluriel), placé avant le verbe : on accorde."
+    },
+    {
+      "wrong": "Nous avons visités le musée.",
+      "right": "Nous avons visité le musée.",
+      "why": "Le COD « le musée » est placé après le verbe : pas d'accord. Le sujet « nous » ne compte jamais avec avoir."
+    },
+    {
+      "wrong": "Ces amis, je les ai invité samedi.",
+      "right": "Ces amis, je les ai invités samedi.",
+      "why": "J'ai invité qui ? « les », mis pour « ces amis » (masculin pluriel), placé avant le verbe : on accorde."
+    }
+  ],
+  "trap": "Le sujet ne compte jamais avec avoir. « Elles ont mangé » reste sans accord, même si « elles » est féminin pluriel.",
+  "tip": "Repérez les petits mots placés avant l'auxiliaire : « que », « le », « la », « les », « l' ». S'ils remplacent un nom, cherchez son genre et son nombre.",
+  "exercises": [
+    {
+      "question": "La robe que j'ai ___ hier me plaît beaucoup.",
+      "options": ["acheté", "achetée", "achetés"],
+      "answer": 1,
+      "explanation": "« que » reprend « la robe » (féminin singulier) et se trouve avant le verbe : achetée."
+    },
+    {
+      "question": "Mes collègues ont ___ un excellent travail.",
+      "options": ["fait", "faits", "faites"],
+      "answer": 0,
+      "explanation": "Le COD « un excellent travail » est après le verbe, et le sujet ne compte pas : fait."
+    },
+    {
+      "question": "Tes photos, je les ai ___ à toute la famille.",
+      "options": ["montré", "montrés", "montrées"],
+      "answer": 2,
+      "explanation": "« les » reprend « tes photos » (féminin pluriel), placé avant le verbe : montrées."
+    },
+    {
+      "question": "Quelle décision avez-vous ___ ?",
+      "options": ["pris", "prise", "prises"],
+      "answer": 1,
+      "explanation": "Le COD « quelle décision » (féminin singulier) est placé avant le verbe : prise."
+    },
+    {
+      "question": "Nous avons ___ nos amis à la gare.",
+      "options": ["attendu", "attendus", "attendues"],
+      "answer": 0,
+      "explanation": "Le COD « nos amis » est après le verbe : pas d'accord, attendu."
+    }
+  ]
+}

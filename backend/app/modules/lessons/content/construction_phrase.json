@@ -1,0 +1,63 @@
+{
+  "notion": "construction_phrase",
+  "family": "style",
+  "free_preview": false,
+  "title": "Construire une phrase claire",
+  "duration_minutes": 4,
+  "rule": [
+    "Une phrase simple suit l'ordre sujet, verbe, complément : « Les touristes visitent la ville. »",
+    "Une phrase porte une idée principale. Au-delà de 25 à 30 mots, coupez-la en deux.",
+    "Ne mélangez pas deux constructions dans la même phrase : choisissez-en une et terminez-la. Les tournures de mise en valeur (« ce qui… », « ce que… », « c'est… que ») doivent être complètes."
+  ],
+  "examples": [
+    {
+      "wrong": "J'ai acheté une vieille radio que mon grand-père avait la même.",
+      "right": "J'ai acheté une vieille radio identique à celle de mon grand-père.",
+      "why": "Deux constructions mélangées : on garde une seule comparaison."
+    },
+    {
+      "wrong": "Ce que j'ai aimé, c'est les rencontres.",
+      "right": "Ce que j'ai aimé, ce sont les rencontres.",
+      "why": "Devant un nom pluriel, l'écrit soigné emploie « ce sont »."
+    },
+    {
+      "wrong": "Le supermarché, il est pratique, il a beaucoup de produits, et aussi il y a des promotions.",
+      "right": "Le supermarché est pratique : on y trouve beaucoup de produits et des promotions.",
+      "why": "Pas de reprise du sujet par « il » à l'écrit, et une phrase mieux organisée."
+    }
+  ],
+  "trap": "À l'écrit, ne reprenez pas le sujet par un pronom : « Mon frère, il habite à Douala » est une tournure orale. Écrivez « Mon frère habite à Douala ».",
+  "tip": "Lisez votre phrase à voix basse : si vous devez reprendre votre souffle deux fois, elle est trop longue.",
+  "exercises": [
+    {
+      "question": "Choisissez la phrase la mieux construite.",
+      "options": ["Ma sœur, elle travaille à l'hôpital.", "Ma sœur travaille à l'hôpital."],
+      "answer": 1,
+      "explanation": "À l'écrit, on ne reprend pas le sujet par « elle »."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Ce qui m'a plu, c'est l'ambiance.", "Ce que m'a plu, c'est l'ambiance."],
+      "answer": 0,
+      "explanation": "Le pronom est le sujet de « a plu » : ce qui."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["La personne que je t'ai parlé est arrivée.", "La personne dont je t'ai parlé est arrivée."],
+      "answer": 1,
+      "explanation": "On parle de quelqu'un : dont."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["C'est le restaurant que nous avons dîné.", "C'est le restaurant où nous avons dîné."],
+      "answer": 1,
+      "explanation": "Il s'agit d'un lieu : où."
+    },
+    {
+      "question": "Choisissez la phrase correcte.",
+      "options": ["Je pense que c'est une bonne idée.", "Je pense que c'est que une bonne idée."],
+      "answer": 0,
+      "explanation": "Un seul « que » suffit : la deuxième phrase mélange deux constructions."
+    }
+  ]
+}
