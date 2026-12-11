@@ -121,6 +121,7 @@ const pageTitles: Record<string, string> = {
   "/admin/promo-code": "Codes promo",
   "/admin/referrals": "Ambassadeurs",
   "/admin/suivi": "Suivi des étudiants",
+  "/admin/blog": "Blog",
 };
 
 const currentPageTitle = computed(() => {

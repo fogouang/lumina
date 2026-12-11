@@ -6,6 +6,9 @@ import os
 import secrets
 from pathlib import Path
 from typing import BinaryIO
+from io import BytesIO
+
+from starlette.concurrency import run_in_threadpool
 
 from fastapi import UploadFile
 
@@ -39,6 +42,7 @@ class UploadService:
     # Tailles max (en octets)
     MAX_AUDIO_SIZE = 50 * 1024 * 1024  # 50 MB
     MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
+    MAX_WEB_IMAGE_WIDTH = 1600  # largeur max des images web (blog)
     
     def __init__(self):
         # Répertoires de stockage
@@ -183,6 +187,54 @@ class UploadService:
             "content_type": file.content_type
         }
     
+    async def upload_web_image(self, file: UploadFile, folder: str = "blog") -> dict:
+        """
+        Upload une image destinée au web (blog) : remise dans le bon sens,
+        redimensionnée à 1600 px de large au maximum et convertie en WebP.
+        """
+        if file.content_type not in self.ALLOWED_IMAGE_TYPES:
+            raise BadRequestException(detail="Format image non supporté. Formats acceptés : JPG, PNG, WEBP")
+
+        content = await file.read()
+        if len(content) > self.MAX_IMAGE_SIZE:
+            raise BadRequestException(
+                detail=f"Image trop volumineuse. Max : {self.MAX_IMAGE_SIZE // 1024 // 1024} MB"
+            )
+
+        target_dir = self.upload_dir / folder
+        target_dir.mkdir(parents=True, exist_ok=True)
+        filename = f"{secrets.token_hex(16)}.webp"
+        path = target_dir / filename
+
+        try:
+            # Le traitement d'image est bloquant : on le sort de la boucle async
+            await run_in_threadpool(self._save_as_webp, content, path)
+        except Exception:
+            raise BadRequestException(detail="Image illisible. Essayez avec un autre fichier JPG ou PNG.")
+
+        return {
+            "filename": filename,
+            "url": f"/uploads/{folder}/{filename}",
+            "file_size": path.stat().st_size,
+            "content_type": "image/webp",
+        }
+
+    def _save_as_webp(self, content: bytes, path: Path) -> None:
+        from PIL import Image, ImageOps
+
+        image = Image.open(BytesIO(content))
+        image = ImageOps.exif_transpose(image)  # photos de téléphone : bonne orientation
+        image = image.convert("RGBA") if image.mode in ("P", "LA", "RGBA") else image.convert("RGB")
+
+        if image.width > self.MAX_WEB_IMAGE_WIDTH:
+            ratio = self.MAX_WEB_IMAGE_WIDTH / image.width
+            image = image.resize(
+                (self.MAX_WEB_IMAGE_WIDTH, round(image.height * ratio)),
+                Image.Resampling.LANCZOS,
+            )
+
+        image.save(path, "WEBP", quality=80, method=6)
+        
     async def upload_multiple_audios(self, files: list[UploadFile]) -> dict:
         """
         Upload plusieurs fichiers audio.

@@ -28,7 +28,7 @@ from app.modules.referrals.controller import router as referrals_router
 from app.modules.ambassador_contracts.controller import router as ambassador_contracts_router
 from app.modules.activity.controller import router as activity_router
 from app.modules.lessons.controller import router as lessons_router
-
+from app.modules.blog.controller import router as blog_router
 
 
 
@@ -59,3 +59,5 @@ api_router.include_router(referrals_router)
 api_router.include_router(ambassador_contracts_router)
 api_router.include_router(activity_router)
 api_router.include_router(lessons_router)
+api_router.include_router(blog_router)
+

@@ -113,6 +113,29 @@ async def upload_image(
 
 
 @router.post(
+    "/blog-image",
+    response_model=SuccessResponse[FileUploadResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload une image du blog (WebP optimisé)"
+)
+async def upload_blog_image(
+    file: UploadFile = File(..., description="Image (JPG, PNG, WEBP)"),
+    service: Annotated[UploadService, Depends(get_upload_service)] = None,
+    current_user: CurrentUser = None,
+    _: None = Depends(require_admin)
+):
+    """
+    Upload une image pour le blog (admin uniquement).
+    Redimensionnée (1600 px max) et convertie en WebP.
+    """
+    result = await service.upload_web_image(file, folder="blog")
+
+    return SuccessResponse(
+        data=FileUploadResponse(**result),
+        message="Image du blog uploadée"
+    )
+
+@router.post(
     "/audio/batch",
     response_model=SuccessResponse[BatchUploadResponse],
     status_code=status.HTTP_201_CREATED,

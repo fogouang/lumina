@@ -80,11 +80,14 @@ export default defineNuxtConfig({
       "/register",
     ],
     urls: [
+      "/blog",
       "/epreuve/expression-ecrite",
       "/epreuve/expression-orale",
       "/epreuve/comprehension-ecrite",
       "/epreuve/comprehension-orale",
     ],
+    // Articles publiés, lus dans le backend à chaque génération du sitemap
+    sources: ["/__sitemap__/blog"],
   },
 
   // Application installable (PWA). Le service worker ne met en cache que les fichiers
@@ -170,6 +173,8 @@ export default defineNuxtConfig({
     "/epreuve/*/resultats/**": { ssr: false },
     "/epreuve/*/sujets-actualites": { ssr: false },
     "/epreuve/*/sujets-actualites/**": { ssr: false },
+    "/blog": { swr: 300 },
+    "/blog/**": { swr: 300 },
     // Anciennes adresses des pages légales (contenus et URL étaient inversés)
     "/condition-remboursement": {
       redirect: { to: "/conditions-generales", statusCode: 301 },
@@ -183,15 +188,18 @@ export default defineNuxtConfig({
         changeOrigin: true,
       },
       "/uploads": {
-        target: "http://localhost:8002",
+        target: "http://localhost:8002/uploads",
         changeOrigin: true,
       },
     },
   },
 
   runtimeConfig: {
+    // Côté serveur uniquement : adresse directe du backend (réseau Docker en production)
+    apiInternalUrl: process.env.NUXT_API_INTERNAL_URL ?? "",
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL ?? "",
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? "https://ocanadatcf.online",
       expressionOraleWsBaseUrl:
         process.env.NUXT_PUBLIC_EXPRESSION_ORALE_WS_BASE_URL ??
         "ws://localhost:8002",

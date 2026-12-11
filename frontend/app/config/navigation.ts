@@ -23,6 +23,7 @@ export const mainNav: NavItem[] = [
     to: "/epreuve/comprehension-orale",
     icon: "pi pi-headphones",
   },
+  { label: "Blog", to: "/blog", icon: "pi pi-book" },
 ];
 
 // Lien vers l'espace personnel (affiché à part sur desktop)
@@ -130,6 +131,7 @@ export const adminSections: NavSection[] = [
       { label: "Séries", to: "/admin/series", icon: "pi pi-list" },
       { label: "Expressions", to: "/admin/expressions", icon: "pi pi-copy" },
       { label: "Plans", to: "/admin/plans", icon: "pi pi-tag" },
+      { label: "Blog", to: "/admin/blog", icon: "pi pi-book" },
     ],
   },
   {
