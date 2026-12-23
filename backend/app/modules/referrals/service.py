@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -128,7 +129,7 @@ class ReferralService:
         contract = await self.contracts.get_active_for_user(payer.referred_by_user_id)
         rate = float(contract.taux_commission) if contract else REFERRAL_COMMISSION_RATE
 
-        amount = int(payment_amount * rate / 100)
+        amount = int(Decimal(str(payment_amount)) * Decimal(str(rate)) / 100)
         if amount <= 0:
             return
 
